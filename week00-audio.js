@@ -1,4 +1,4 @@
-/* week00 音檔對照（文字 → mp3）。由 tools/extract_audio.js 從原版內嵌音檔解出，bytes 不變。es_＝西文 Elvira、en_＝英文 Jenny。 */
+/* week00 音檔對照（文字 → mp3）。由 tools/extract_audio.js 從原版內嵌音檔解出，bytes 不變。es_＝西文（原版課程音檔）、en_＝英文 Jenny。 */
 window.UNIT_C=window.UNIT_C||{};
 Object.assign(window.UNIT_C,{
   "El perro grande come.": "week00-audio/es_d05d96a38a721f87.mp3",

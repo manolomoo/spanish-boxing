@@ -23,7 +23,7 @@ const index=`${HEAD}
 .w{max-width:560px;margin:0 auto;padding:28px 16px 40px}h1{font-size:28px;margin:0 0 6px}.sub{color:var(--mu);font-size:16px;margin:0 0 22px;line-height:1.5}
 a.card,.card{display:block;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:20px;margin-bottom:14px;color:inherit;text-decoration:none;min-height:88px}
 a.card:active{transform:scale(.98)}.t{display:flex;justify-content:space-between;align-items:center}.wk{font-size:22px;font-weight:800}.s{color:var(--mu);margin-top:10px;font-size:16px}.go{color:var(--ac);margin-top:10px;font-weight:600}
-</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Elvira／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><div id="rpgc"></div><div id="list"></div></div>
+</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><div id="rpgc"></div><div id="list"></div></div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script>RW.home(document.getElementById("list"));RPG.home(document.getElementById("rpgc"))</script></body></html>
 `;
 const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.name}・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"></head><body${u.extra?` class="u${u.n}"`:""}><div class="w">
@@ -58,7 +58,7 @@ const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.na
 <div class="box c"><b>${u.speak}</b><div class="seg" id="dkseg"></div><div class="mu" id="dpos"></div><div class="mu" id="dlab"></div><div class="dic" id="dic"></div><div class="sen" id="dq" style="cursor:pointer"></div><div class="sen hl" id="da" style="visibility:hidden"></div><div class="mu" id="dnote" style="font-size:14px"></div><div class="mu" style="font-size:13px">先大聲說，再按「看答案＋聽」聽示範、跟讀。</div><div class="row"><button class="b p" id="dr">看答案＋聽</button><button class="b" id="dn">換一題 ›</button></div></div>
 ${u.hang?`<div class="box"><b class="c">吊人遊戲 Ahorcado：猜單字</b><div class="mu c" id="hz"></div><div class="big c" style="font-size:30px;letter-spacing:4px" id="hw"></div><div class="mu c" id="hm"></div><div class="row" id="hk"></div><div class="c" id="hr" style="font-weight:700;font-size:18px"></div><div class="row"><button class="b" id="hh">聽提示</button><button class="b p" id="hn">換一個字</button></div></div>
 `:""}<div id="rw"></div>
-<div class="ft">發音：西班牙文 Elvira（es-ES）、英文 Jenny（en-US），皆為預錄自然語音。圖示：Twemoji（CC-BY 4.0）；顏色用色塊。</div>
+<div class="ft">發音：西班牙文 Alvaro（es-ES）、英文 Jenny（en-US），皆為預錄自然語音。單元 0–5 西文沿用原版課程音檔。圖示：Twemoji（CC-BY 4.0）；顏色用色塊。</div>
 </section>
 </div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script src="${wk}-audio.js?v=${V}"></script><script src="speech.js?v=${V}"></script><script src="${wk}-data.js?v=${V}"></script><script src="${wk}-icons.js?v=${V}"></script><script src="unit.js?v=${V}"></script>${u.extra?`<script src="${wk}-extra.js?v=${V}"></script>`:""}

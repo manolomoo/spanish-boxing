@@ -1,6 +1,6 @@
 /* 單元 6 課文分頁加強版（v4）：解說＋指示詞表格＋esto／eso＋常見錯誤與口訣＋3 個記憶遊戲，插在 #texts（跟讀）前面。
    只在 week06.html 載入（tools/build_pages.js 的 extra 旗標），CSS 全部限定在 body.u6 #sec-t，不影響其他單元。
-   資料：window.WEEK.lab（week06-data.js）；會念到的字都列在 lab.say，由 tools/gen_week06_audio.js 產生 mp3（Elvira）。
+   資料：window.WEEK.lab（week06-data.js）；會念到的字都列在 lab.say，由 tools/gen_week06_audio.js 產生 mp3（Alvaro）。
    播音：每個按鈕一開頭同步呼叫 TTS.unlock()，再 stop()（unit.js 全域）→ await play1(k)（unit.js 全域、rw.js 包裝過；null＝被中斷）。
    v6：遊戲 1 題目出現時念名詞（不念指示詞）、遊戲 3 念不含答案的題幹 qSay；作答後（對錯都）念正確片語／整句；遊戲 2 點字卡念該字、放錯不播音。
    使用者點擊觸發的題目重繪才自動播，腳本載入時那次不播。XP：RW.emit({uid:"u6",t:"quiz",ok,isNew})（同現有小測驗規則），

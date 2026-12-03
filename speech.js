@@ -1,4 +1,4 @@
-/* 語音：全部是預錄的自然語音 mp3（西文 es-ES Elvira、英文 en-US Jenny）。對照表 window.UNIT_C（文字→檔案路徑）由 weekNN-audio.js 提供。
+/* 語音：全部是預錄的自然語音 mp3（西文 es-ES Alvaro、英文 en-US Jenny）。對照表 window.UNIT_C（文字→檔案路徑）由 weekNN-audio.js 提供。
    TTS.play(text, rate) → Promise<秒數>；被中斷回傳 null。TTS.cancel() 中斷；TTS.sess() 目前世代。
    TTS.unlock()：在使用者點擊當下呼叫，用靜音 wav 把共用音訊解鎖。
    同一個 <audio playsinline> 重複使用（手機在回音法的靜音間隔之後，新的 Audio() 可能被自動播放政策擋住，導致只聽到第一段）。
@@ -48,5 +48,5 @@ function play(text,rate){rate=rate||1;const prev=pend;pend=null;if(prev)prev(nul
   try{a.playbackRate=rate}catch(err){}          // 換 src 會把 playbackRate 重設成 defaultPlaybackRate，所以要在設 src 之後
   const p=a.play();
   if(p&&p.catch)p.catch(err=>{if(id!==clip||s0!==sess)return;console.warn("[TTS] 播放被擋：",err&&err.name);fin(e)})})}
-window.TTS={play,cancel,unlock,sess:()=>sess,supported:()=>typeof Audio!=="undefined",voiceName:()=>"es-ES-ElviraNeural / en-US-JennyNeural"};
+window.TTS={play,cancel,unlock,sess:()=>sess,supported:()=>typeof Audio!=="undefined",voiceName:()=>"es-ES-AlvaroNeural / en-US-JennyNeural"};
 })();

@@ -1,6 +1,6 @@
 /* 單元頁引擎：單字圖卡（回音法）→ 課文（文法重點＋跟讀）→ 其他（小測驗、口說練習、吊人遊戲）。資料來自 window.WEEK。
    注意：render / quiz / drill / play1 / hang 必須是全域函式（rw.js 會包裝它們來記錄💵與XP）。
-   西文＝Elvira、英文＝Jenny，全部是預錄 mp3。英文翻譯（en／exen）只顯示＋單次念，不進回音週期。 */
+   西文＝Alvaro、英文＝Jenny，全部是預錄 mp3。英文翻譯（en／exen）只顯示＋單次念，不進回音週期。 */
 const W=window.WEEK,$=id=>document.getElementById(id);
 const G=W.groups,R=[0.7,0.85,1.0];
 let g=0,i=0,rate=0.85,run=0,playing=false,score=0,done=0,qi=0,pk=null,dk=0,di=0,cc=null;

@@ -1,5 +1,5 @@
 /* 單元 6 音檔對照表：要念的文字 → mp3（由 tools/gen_week06_audio.js 用 edge-tts 產生，不是從原版站解出來的）。
-   es_ 開頭＝西班牙文 es-ES-ElviraNeural、en_ 開頭＝英文 en-US-JennyNeural；檔名＝語言_<念出的文字 sha1 前 16 位>.mp3。 */
+   es_ 開頭＝西班牙文 es-ES-AlvaroNeural、en_ 開頭＝英文 en-US-JennyNeural；檔名＝語言_<念出的文字 sha1 前 16 位>.mp3。 */
 window.UNIT_C=window.UNIT_C||{};Object.assign(window.UNIT_C,{"Este":"week06-audio/es_09d543841a389024.mp3",
 "Este perro es pequeño.":"week06-audio/es_9d325e8a64d40a7c.mp3",
 "This dog is small.":"week06-audio/en_06ae9a21b97b53f7.mp3",

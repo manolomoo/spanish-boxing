@@ -1,5 +1,5 @@
 /* 單元 6｜指示詞 Demostrativos（內容來自課堂講義 Demostrativos；音檔由 tools/gen_week06_audio.js 用 edge-tts 產生）
-   卡片欄位：w 顯示的字、say 這張卡的音檔 key（預設同 w；也是練習紀錄的 key）、lang "en"＝英文卡（Jenny），其餘西文（Elvira）、
+   卡片欄位：w 顯示的字、say 這張卡的音檔 key（預設同 w；也是練習紀錄的 key）、lang "en"＝英文卡（Jenny），其餘西文（Alvaro）、
    zh 中文、pos 標籤、tg 小卡標籤（預設同 pos）、parts 回音法要分開各走一輪的每一段（預設只有 say）、exs 顯示用的例字、
    alt「只念名詞」等第二顆按鈕念的字（不進回音週期）、ex 例句、exen 例句英文翻譯、en 這張卡本身的英文翻譯（英文翻譯只顯示＋單次念，不進回音週期）
    quiz＝新講義 Ejercicio 16 題（由 lab.ej 產生，和課文遊戲同一份）；autoQuiz＝另外自動出「西文↔中文」題。decks 口說練習；texts 課文分頁的跟讀（paras＝可跟讀的句子，[[…]]＝只顯示不念）；lab 課文分頁的解說／表格／遊戲（week06-extra.js）。
