@@ -10,7 +10,7 @@ const UNITS=[
  {id:"u4",n:4,file:"week04.html",name:"Estar + Gerundio",title:"正在做…：看圖說「Hay … en la foto. … está …」",count:"卡片 26 張・照片造句 11 組・看圖說兩句",types:["cards","story","quiz","speak"]},
  {id:"u5",n:5,file:"week05.html",name:"Ser + 形容詞・顏色",title:"形容詞性數一致、顏色、動詞 Ser",count:"卡片 93 張（陰陽性・顏色・Pronuncia・名詞・形容詞・Ser）・課文 3 則",types:["cards","story","quiz","speak"]},
  {id:"u6",n:6,file:"week06.html",name:"指示詞 Demostrativos",title:"近處 este / esta / estos / estas、中距離 ese / esa / esos / esas、中性 esto / eso",count:"卡片 43 張（指示詞 10・中性句 2・英文 6・名詞片語 25）・課文：解說＋表格＋記憶遊戲 3 個＋跟讀 13 句・測驗 Ejercicio 16 題・口說 16 題",types:["cards","story","quiz","speak"]},
- {id:"u7",n:7,file:"week07.html",name:"動詞 Verbos 2",title:"tener・poder・decir・oír・ir・venir・dar・querer・poner 的現在式＋Adivina Quién 描述角色",count:"卡片 129 張（動詞 9・現在分詞 9・變位 54・英文 9・問句與回答 11・形容詞 11・身體 6・角色 20）・課文：解說＋變位大表＋記憶遊戲 3 個＋跟讀 30 句（動詞例句 18＋形容詞 6＋問與答 6）・測驗 26 題・口說 20 題",types:["cards","story","quiz","speak"]}];
+ {id:"u7",n:7,file:"week07.html",name:"動詞 Verbos 2",title:"tener・poder・decir・oír・ir・venir・dar・querer・poner 的現在式＋Adivina Quién 描述角色",count:"卡片 157 張（動詞 9・現在分詞 9・變位 54・英文 9・問句與回答 11・形容詞 11・身體 6・角色 20・故事單字 14・故事英文 14）・課文：解說＋變位大表＋故事 El Monstruo＋單字表＋記憶遊戲 3 個＋跟讀 55 句・測驗講義 Practice 26 題・口說 42 題（練習 26＋故事 8＋Adivina 8）",types:["cards","story","quiz","speak"]}];
 const TN={cards:"單字圖卡",quiz:"小測驗",speak:"口說練習",hang:"吊人遊戲",story:"課文跟讀"};
 const RULE={cards:"每張單字卡都聽過一次（點卡、念單字或回音法都算）",quiz:"同一次練習中作答滿 10 題，且正確率 ≥ 80%",speak:"在 5 個不同的題目上按「看答案＋聽」並跟著說",hang:"猜對 3 個不同的單字",story:"課文每一句都聽過（每篇全文連播一次即可）"};
 const KEY="esBoxerRW1";let MEM=null,LSOK=true;try{localStorage.setItem("__t","1");localStorage.removeItem("__t")}catch(e){LSOK=false}

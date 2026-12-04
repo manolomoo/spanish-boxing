@@ -1,4 +1,4 @@
-/* 單元 7 課文分頁加強版（v8 階段 2）：目錄＋總覽＋規律＋變位大表＋Adivina Quién＋常見錯誤・口訣＋3 個有語音的記憶遊戲，插在 #texts（跟讀）前面。
+/* 單元 7 課文分頁加強版（v9）：目錄＋總覽＋規律＋變位大表＋Adivina Quién＋故事 El Monstruo＋故事單字＋常見錯誤・口訣＋3 個有語音的記憶遊戲，插在 #texts（跟讀）前面。
    只在 week07.html 載入（tools/build_pages.js 的 extra 旗標），CSS 全部限定在 body.u7，不影響其他單元。
    資料：window.WEEK.lab（week07-data.js）；會念到的字都列在 lab.say（或卡片／測驗），由 tools/gen_week07_audio.js 產生 mp3（Alvaro／Jenny）。
    播音：每個按鈕一開頭同步呼叫 TTS.unlock()，再 stop()（unit.js 全域）→ await play1(k)（null＝被中斷）。
@@ -58,7 +58,7 @@ function whyBad(vi,p,pick){const v=V[vi],E=ER[vi],inf=lc(v.inf);
  return `<b>${esc(pick)}</b> 不是 ${inf} 的變化。`}
 
 /* ===== 版面 ===== */
-const TOC=[["u7-ov","總覽"],["u7-rule","規律"],["u7-tbl","表格"],["u7-aq","Adivina"],["u7-err","錯誤・口訣"],["u7-game","遊戲"],["texts","跟讀"]];
+const TOC=[["u7-ov","總覽"],["u7-rule","規律"],["u7-tbl","表格"],["u7-aq","Adivina"],["u7-story","故事"],["u7-voc","單字"],["u7-err","錯誤・口訣"],["u7-game","遊戲"],["texts","跟讀"]];
 const NOTE=[
  "tener：<b class='u7-red'>yo-go</b>（tengo）＋<b class='u7-or'>靴子 e→ie</b>（tienes, tiene, tienen）。nosotros／vosotros 在靴子外面：tenemos, tenéis。",
  "poder：<b class='u7-or'>靴子 o→ue</b>，連 yo 也在靴子裡（puedo）。nosotros／vosotros 不變：podemos, podéis。現在分詞 pudiendo（o→u）。",
@@ -83,6 +83,34 @@ function tableHTML(vi){const v=V[vi];
 const adjCards=L.adj.map(c=>`<div class="u7-adjc"><div class="u7-adjh">${c.cat} ${c.en}</div>`+c.rows.map(r=>`<div class="u7-adjr"><div class="u7-adjt"><b>${r.zh}</b> <span class="u7-mu">${r.en}</span></div>
  <div class="u7-adjg">${r.forms.map((f,i)=>`<button type="button" class="u7-cell ${i%2?"chg":"st"}" data-say="${esc(K(f))}"><b>${f}</b><small>${["陽・單","陰・單","陽・複","陰・複"][i]}</small></button>`).join("")}</div>
  ${sp(r.ex)}<div class="u7-zh">${r.exzh}</div></div>`).join("")+`</div>`).join("");
+
+
+const STORY_V=[
+  ["oímos","Oímos un ruido grande."],
+  ["viene","El ruido viene de abajo."],
+  ["dice","¿Qué es eso? —dice Marta."],
+  ["digo","No lo sé —digo yo."],
+  ["queremos / podemos","Queremos saber qué pasa, pero no podemos ir abajo."],
+  ["está viniendo","De repente, oímos pasos lentos en la escalera: ¡está viniendo hacia nosotros!"],
+  ["tienes","Marta, ¿tienes la linterna? —pregunta Luis."],
+  ["tengo","No, no la tengo —dice ella."],
+  ["voy","Luis y Ana caminan hacia la puerta, pero yo voy debajo de la cama."],
+  ["pone","El monstruo pone su mano en la puerta. Es muy grande."],
+  ["pongo","Yo pongo mis manos en mis ojos porque no quiero mirar."],
+  ["vamos","¡Rápido! —dice Luis— ¡Vamos a la ventana!"],
+  ["yendo","Estamos yendo hacia la ventana con mucho cuidado."],
+  ["dicen","Mis amigos dicen que el monstruo es grande y negro."],
+  ["queréis","¿Vosotros queréis saltar al jardín? —pregunta Ana."],
+  ["ponen","Ellos ponen una escalera en la ventana."],
+  ["da","Ana da su mano a Marta."]
+];
+const storyVerbs=STORY_V.map(([lab,k])=>sp(K(k),lab)).join(" ");
+const vocabCards=(L.vocab||[]).map(w=>`<div class="u7-adjc">
+  <div class="u7-adjt"><b>${esc(w.es)}</b> <span class="u7-mu">${esc(w.en)}</span></div>
+  <div class="u7-zh">${esc(w.zh)}・${esc(w.cat)}</div>
+  <div class="u7-adjg">${w.forms.map(f=>`<button type="button" class="u7-cell st" data-say="${esc(K(f))}"><b>${esc(f)}</b></button>`).join("")}</div>
+  ${sp(K(w.ex))}<div class="u7-zh">${esc(w.exen)}</div>
+ </div>`).join("");
 
 const html=`
 <nav class="u7-toc" aria-label="課文目錄">${TOC.map(([id,t])=>`<button type="button" data-go="${id}">${t}</button>`).join("")}</nav>
@@ -140,7 +168,25 @@ const html=`
  <div class="u7-note">講義寫 <s>de pié</s>、<s>enmedio</s>，網站用標準拼寫 <b>de pie</b>、<b>en medio</b>。</div>
 </div>
 
-<div class="box u7-box" id="u7-err"><h3>⑤ 常見錯誤・口訣</h3>
+
+<div class="box u7-box" id="u7-story"><h3>⑤ 講義故事：El Monstruo（怪物）</h3>
+ <p>這是講義裡的小故事，把本課 9 個動詞都用進去了。幾個朋友在樓上聽音樂，忽然聽見樓下有很大的聲響，還有人正走上樓……最後揭曉：那個「怪物」其實是爸爸。</p>
+ <p>完整故事在最下面「跟讀」，可以一句一句聽、跟讀。先看幾個寫法上的提醒：</p>
+ <ul class="u7-ul">
+  <li>講義把「那是什麼？」寫成 ¿Qué es <s>éso</s>?　這個字正確寫法是 <b>eso</b>（不加重音），跟單元 6 的指示詞一樣。</li>
+  <li><b>escalera</b> 在故事前半是「樓梯」（聽見樓梯上的腳步聲），後來他們把 escalera 架在窗戶上，這裡是「梯子」。同一個字，兩種意思。</li>
+  <li>Ustedes／vosotras 在練習題才出現：<b>ustedes</b> 的動詞變化跟 ellos 一樣（van、pueden）；<b>vosotras</b> 跟 vosotros 一樣（decís）。</li>
+ </ul>
+ <p>故事裡出現的本課動詞（點了聽那一句）：</p>
+ <div class="u7-sv">${storyVerbs}</div>
+</div>
+
+<div class="box u7-box" id="u7-voc"><h3>⑥ 故事單字 Completa el Vocabulario</h3>
+ <p>講義最後有一張填空單字表。左邊是西班牙文、右邊是英文，點格子可以聽發音。形容詞要記得跟名詞性數一致：una casa <b>silenciosa</b>、la televisión está <b>encendida</b>。</p>
+ <div class="u7-vocg">${vocabCards}</div>
+</div>
+
+<div class="box u7-box" id="u7-err"><h3>⑦ 常見錯誤・口訣</h3>
  <div class="u7-bad"><s>tieno</s>／<s>teno</s> → ${sp("tengo")}<div class="u7-zh">yo 是 -go：我 go go go。</div></div>
  <div class="u7-bad"><s>puedemos</s> → ${sp("podemos")}<div class="u7-zh">nosotros 在靴子外面，不變形（也不是 <s>tienemos</s>，是 ${sp("tenemos")}）。</div></div>
  <div class="u7-bad"><s>quieremos</s> → ${sp("queremos")}<div class="u7-zh">一樣，nosotros 不變靴子。</div></div>
@@ -155,7 +201,7 @@ const html=`
  <div class="u7-note">講義把 ir 的 vosotros 寫成 <s>váis</s>、dar 寫成 <s>dáis</s>；現行拼法（RAE）不加重音，網站一律用 <b>vais</b>、<b>dais</b>。oís、decís、venís 的重音是對的。</div>
 </div>
 
-<div class="box u7-box" id="u7-game"><h3>⑥ 記憶遊戲 🥊</h3>
+<div class="box u7-box" id="u7-game"><h3>⑧ 記憶遊戲 🥊</h3>
  <div class="seg u7-gseg"><button type="button" data-g="0" class="on">變位擂台</button><button type="button" data-g="1">變位拼圖</button><button type="button" data-g="2">句子擂台</button></div>
  <div id="u7-g"></div>
 </div>`;
@@ -250,7 +296,7 @@ const GW={oiendo:"oír 的 i 夾在母音中間要變 y：oyendo，不是 oiendo
  iendo:"ir 的現在分詞要寫 yendo，不是 iendo。",ando:"-ando 是 -ar 動詞的結尾；ir 的現在分詞是 yendo。",vendo:"沒有 vendo 這個字；ir 的現在分詞是 yendo。"};
 const AQW={tiene:"問「有沒有大頭」是<b>擁有</b> → tener：tiene。",es:"高矮是<b>本質</b> → ser：es。",está:"坐著是<b>狀態／位置</b> → estar：está。"};
 function whyEj(q,pick,ok){
- if(q.type==="conj"){const base=whyOk(q.v,q.p);return ok?base:whyBad(q.v,q.p,pick)+"<br>"+base}
+ if(q.type==="conj"){const base=whyOk(q.v,q.p);const who=q.subj&&q.subj!==PN[q.p]&&q.subj!=="Yo"&&q.subj!=="Tú"&&q.subj!=="Nosotros"&&q.subj!=="Vosotros"?`<b>${esc(q.subj)}</b> 的動詞變化跟 <b>${PN[q.p]}</b> 一樣。<br>`:"";return (ok?who+base:whyBad(q.v,q.p,pick)+"<br>"+who+base)}
  if(q.type==="ger"){return ok?(q.a==="oyendo"?"oír 的 i 夾在母音中間變 y → <b>oyendo</b>。":"ir 的現在分詞是不規則的 → <b>yendo</b>。"):(GW[pick]||"")+"<br>正確是 <b>"+esc(q.a)+"</b>。"}
  if(q.why==="adj"){const sub=(q.q.match(/Ella|las piernas|los brazos/)||[""])[0],e=END[endOf(q.a)],ok2=`<b>${esc(sub)}</b> 是${e}，形容詞要一致 → <b>${esc(q.a)}</b>（${e}）。`;
   if(ok)return ok2;const pe=END[endOf(pick)];return `<b>${esc(pick)}</b> 是${pe||"別的形式"}，但是這裡要${e}。<br>${ok2}`}
@@ -265,7 +311,7 @@ function g3(fresh,play){if(fresh||!s3)s3={q:shuf(L.ej).slice(0,12),i:0,ok:0,cb:0
  const it=st.q[st.i];if(!st.o)st.o=shuf(it.o);const hp=N-st.ok;
  G.innerHTML=`<div class="u7-hd"><span>第 ${st.i+1} / ${N} 回合</span><span>連擊 ${st.cb}</span></div>
   <div class="u7-hp"><span>🥊 對手 HP</span><div class="u7-bar"><i style="width:${hp/N*100}%"></i></div><b>${hp}</b></div>
-  <div class="u7-q u7-ql">${esc(it.q).replace("______",'<span class="u7-blank">＿＿</span>')}</div><div class="u7-qs">${sp(it.qSay,"聽題目","u7-qb")}</div><div class="u7-mu c">${esc(it.zh)}</div>
+  <div class="u7-q u7-ql">${esc(it.q).replace(/_{2,}/,'<span class="u7-blank">＿＿</span>')}</div><div class="u7-qs">${sp(it.qSay,"聽題目","u7-qb")}</div><div class="u7-mu c">${esc(it.zh)}</div>
   ${optsHTML(st.o)}<div id="u7-f3"></div>`;
  G.querySelectorAll(".u7-opt").forEach(b=>b.onclick=async()=>{U();if(st.pick)return;const pick=b.dataset.o,ok=pick===it.a;st.pick=pick;
   if(ok){st.ok++;st.cb++;st.best=Math.max(st.best,st.cb)}else st.cb=0;mark(G,pick,it.a);xp("g3|"+it.say,ok);
@@ -345,7 +391,7 @@ body.u7 #u7-g{display:flex;flex-direction:column;gap:12px}body.u7 #u7-g>*{min-wi
 body.u7 .u7-hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px;color:var(--mu);font-weight:700}
 body.u7 .u7-qp{display:flex;justify-content:center}body.u7 .u7-qp .im{width:64px;height:64px}
 body.u7 .u7-q{font-size:30px;font-weight:800;text-align:center;line-height:1.3;overflow-wrap:anywhere}
-body.u7 .u7-ql{font-size:26px}
+body.u7 .u7-ql{font-size:22px;line-height:1.35}
 body.u7 .u7-qs{text-align:center;margin-top:-4px}body.u7 .u7-qb{min-height:52px;min-width:120px;text-align:center}
 body.u7 .u7-fs{margin-top:8px}
 body.u7 .u7-blank{color:var(--ac);border-bottom:3px solid var(--ac);padding:0 4px}
@@ -374,5 +420,10 @@ body.u7 #sec-t .tx>b{font-size:22px!important}
 body.u7 #sec-t .sn{font-size:22px;line-height:1.5}
 body.u7 #sec-t .showzh .zhs{font-size:17px}body.u7 #sec-t .gl{font-size:16px}
 body.u7 #sec-t .tx .mu{font-size:15px!important}
+
+body.u7 .u7-ul{margin:8px 0 0;padding-left:1.2em;font-size:17px;line-height:1.6}
+body.u7 .u7-sv{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+body.u7 .u7-sv .u7-say{font-size:18px;padding:8px 12px;min-height:44px}
+body.u7 .u7-vocg{display:flex;flex-direction:column;gap:12px;margin-top:10px}
 `;document.head.appendChild(css);
 })();

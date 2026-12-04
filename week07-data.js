@@ -1,10 +1,10 @@
-/* 單元 7｜動詞 Verbos 2（不規則動詞）＋ Adivina Quién（描述角色）（內容來自課堂講義 Verbos 2、Verbos 2 - Lista、Adivina Quién (Describe)；音檔由 tools/gen_week07_audio.js 用 edge-tts 產生）
+/* 單元 7｜動詞 Verbos 2（不規則動詞）＋ Adivina Quién（描述角色）（內容來自課堂講義 Verbos 2、Verbos 2 - Lista、Adivina Quién (Describe)、Verbos 2 - Practice、Verbos 2 - Historia: El Monstruo；音檔由 tools/gen_week07_audio.js 用 edge-tts 產生）
    卡片欄位：w 顯示的字、say 這張卡的音檔 key（預設同 w；也是練習紀錄的 key）、lang "en"＝英文卡（Jenny），其餘西文（Alvaro）、
    zh 中文、pos 標籤、tg 小卡標籤（預設同 pos）、parts 回音法要分開各走一輪的每一段（預設只有 say）、exs 顯示用的例字、
    alt「只念名詞」等第二顆按鈕念的字（不進回音週期）、ex 例句、exen 例句英文翻譯、en 這張卡本身的英文翻譯（英文翻譯只顯示＋單次念，不進回音週期）
-   quiz＝26 題（由 lab.ej 產生，和階段 2 課文「句子擂台」同一份）；autoQuiz＝另外自動出「西文↔中文」題。decks 口說練習；texts 課文分頁的跟讀（paras＝可跟讀的句子，[[…]]＝只顯示不念）；
-   lab 課文分頁的資料（階段 2 的 week07-extra.js 用）：verbs 9 個動詞、pers 人稱、ej 26 題、adj 形容詞表、body 身體詞、aq 問句與回答句型、say 會念到的所有西文。
-   講義筆誤：Ir／Dar 的 vosotros 講義寫 váis／dáis，現行拼法（RAE）沒有重音，網站一律用 vais／dais；de pié→de pie、enmedio→en medio。 */
+   quiz＝講義 Verbos 2 - Practice 26 題（由 lab.ej 產生，和課文「句子擂台」同一份，v9 起改用講義原題）；autoQuiz＝另外自動出「西文↔中文」題。decks 口說練習；texts 課文分頁的跟讀（paras＝可跟讀的句子，[[…]]＝只顯示不念）；
+   lab 課文分頁的資料（week07-extra.js 用）：verbs、pers、ej、adj、body、aq、vocab（故事單字）、say。
+   講義筆誤：Ir／Dar 的 vosotros 講義寫 váis／dáis，現行拼法（RAE）沒有重音，網站一律用 vais／dais；de pié→de pie、enmedio→en medio；故事裡 éso→eso（不加重音）。 */
 window.WEEK=(function(){
 const LAB=(function(){
  /* 人稱：show＝顯示用（有斜線）、say＝音檔用（不含斜線） */
@@ -23,38 +23,41 @@ const LAB=(function(){
   V("Dar","To give","給","dando",["doy","das","da","damos","dais","dan"],["oy"],[F,F,F,F,F,F],"1f381","",["give","give","gives","give","give","give"],"Yo doy una fruta.","I give a fruit.","正在給（dar 的現在分詞）","giving"),
   V("Querer","To want","想要","queriendo",["quiero","quieres","quiere","queremos","queréis","quieren"],["boot"],[T,T,T,F,F,T],"2764","e→ie",["want","want","wants","want","want","want"],"Yo quiero agua.","I want water.","正在想要（querer 的現在分詞）","wanting"),
   V("Poner","To put","放","poniendo",["pongo","pones","pone","ponemos","ponéis","ponen"],["go"],[F,F,F,F,F,F],"1f4cc","",["put","put","puts","put","put","put"],"Yo pongo el teléfono aquí.","I put the phone here.","正在放（poner 的現在分詞）","putting")];
- /* 小測驗／句子擂台：26 題。type conj＝動詞變位、ger＝現在分詞、aq＝Adivina Quién；v 動詞索引（-1＝非這 9 個動詞）、p 人稱索引 0–5、why＝解說用類別。
-    qSay＝題幹去掉空格（不含答案），句子擂台題目旁 🔊 念這句。選項裡的錯誤形式（oyo、oiendo…）只顯示、不念。 */
- const qs=q=>q.replace(/_{2,}/g,"").replace(/\s+([?.!,])/g,"$1").replace(/\s+/g," ").trim();
- const E=(q,a,o,zh,type,v,p,why)=>({q,a,o,say:q.replace(/_{2,}/,a),zh,qSay:qs(q),type,v,p,why});
+ /* 小測驗／句子擂台（v9）：講義 Verbos 2 - Practice 的 26 題。type 皆 conj；v 動詞索引、p 人稱索引（ustedes 用 5、vosotras 用 4）、subj＝題目主詞（給解說）。
+    q＝講義原題（含不定詞提示與英文小註）；say＝填好答案、拿掉 (ir) 和英文註的完整句；qSay＝不含答案、保留不定詞當提示、不念英文註。選項裡的錯誤形式只顯示、不念。 */
+ const ENGL=/\s*\((from|bark|because|party|buy|grandpa|under|when|now|emergency|inside|about|protect)\)/gi;
+ const INF=/(ir|decir|poner|poder|querer|oír|venir|dar|tener)/i;
+ const qs=q=>q.replace(/_{2,}/g,"").replace(ENGL,"").replace(new RegExp("\\s*\\("+INF.source+"\\)","gi")," $1").replace(/\s+([?.!,])/g,"$1").replace(/\s+/g," ").trim();
+ const fillSay=(q,a)=>q.replace(new RegExp("_{2,}\\s*\\("+INF.source+"\\)","gi"),a).replace(ENGL,"").replace(/\s+([?.!,])/g,"$1").replace(/\s+/g," ").trim();
+ const E=(q,a,o,zh,v,p,subj,why)=>({q,a,o,say:fillSay(q,a),zh,qSay:qs(q),type:"conj",v,p,subj,why});
  const ej=[
-  E("Yo ______ un perro.","tengo",["tengo","tienes","tiene","tenemos"],"我有一隻狗。","conj",0,0,"go"),
-  E("Ella ______ una familia grande.","tiene",["tiene","tienes","tengo","tienen"],"她有一個大家庭。","conj",0,2,"boot"),
-  E("Tú ______ hablar español.","puedes",["puedes","puede","podemos","pueden"],"你會說西班牙文。","conj",1,1,"boot"),
-  E("Nosotros ______ ir allí.","podemos",["podemos","puedo","pueden","podéis"],"我們可以去那裡。","conj",1,3,"nos"),
-  E("Yo ______ hola.","digo",["digo","dices","dice","decimos"],"我說哈囉。","conj",2,0,"go"),
-  E("Ellos ______ que sí.","dicen",["dicen","dice","decimos","dices"],"他們說好。","conj",2,5,"boot"),
-  E("Yo ______ música.","oigo",["oigo","oyo","oye","oyes"],"我聽到音樂。","conj",3,0,"go"),
-  E("¿Tú ______ eso?","oyes",["oyes","oye","oís","oímos"],"你聽到那個嗎？","conj",3,1,"y"),
-  E("Yo ______ a la escuela.","voy",["voy","vas","va","vamos"],"我去學校。","conj",4,0,"oy"),
-  E("Nosotros ______ al parque.","vamos",["vamos","vais","van","voy"],"我們去公園。","conj",4,3,"irreg"),
-  E("Yo ______ de Taiwán.","vengo",["vengo","vienes","viene","vienen"],"我來自台灣。","conj",5,0,"go"),
-  E("Ella ______ aquí.","viene",["viene","vienes","vengo","venimos"],"她來這裡。","conj",5,2,"boot"),
-  E("Yo ______ una fruta a mi amigo.","doy",["doy","das","da","damos"],"我給朋友一個水果。","conj",6,0,"oy"),
-  E("Ellos ______ un libro.","dan",["dan","da","damos","das"],"他們給一本書。","conj",6,5,"reg"),
-  E("Yo ______ agua.","quiero",["quiero","quieres","quiere","queremos"],"我要水。","conj",7,0,"boot"),
-  E("Nosotros ______ comer.","queremos",["queremos","quieren","quiero","queréis"],"我們想吃東西。","conj",7,3,"nos"),
-  E("Yo ______ el teléfono aquí.","pongo",["pongo","pones","pone","ponemos"],"我把電話放在這裡。","conj",8,0,"go"),
-  E("Ella ______ la fruta en la mesa.","pone",["pone","pones","pongo","ponen"],"她把水果放在桌上。","conj",8,2,"reg"),
-  E("Yo estoy ______ música.","oyendo",["oyendo","oiendo","oyiendo","oyando"],"我正在聽音樂。","ger",3,0,"ger-y"),
-  E("Nosotros estamos ______ a la escuela.","yendo",["yendo","iendo","ando","vendo"],"我們正在去學校。","ger",4,3,"ger-ir"),
-  E("¿Tu personaje ______ la cabeza grande?","tiene",["tiene","es","está","tienes"],"你的角色有大大的頭嗎？","aq",0,2,"tiene"),
-  E("¿Tu personaje ______ alto?","es",["es","tiene","está","son"],"你的角色很高嗎？","aq",-1,2,"es"),
-  E("¿Tu personaje ______ sentado?","está",["está","es","tiene","están"],"你的角色坐著嗎？","aq",-1,2,"está"),
-  E("Ella es ______.","baja",["baja","bajo","bajas","bajos"],"她很矮。","aq",-1,2,"adj"),
-  E("Tiene las piernas ______.","cortas",["cortas","corto","cortos","corta"],"他有短短的腿。","aq",-1,2,"adj"),
-  E("Tiene los brazos ______.","gordos",["gordos","gordo","gordas","gorda"],"他有粗粗的手臂。","aq",-1,2,"adj")];
- /* 形容詞表（講義那張）：每列 forms＝[陽單,陰單,陽複,陰複]、ex＝講義例句 */
+  E("Mi familia y yo __________ (ir) a la playa.","vamos",["vamos","voy","van","vais"],"我和家人去海邊。",4,3,"Mi familia y yo","irreg"),
+  E("El profesor __________ (decir) que el examen es mañana en la escuela.","dice",["dice","digo","dices","dicen"],"老師說考試明天在學校。",2,2,"El profesor","boot"),
+  E("Yo __________ (poner) la manzana y el vaso en la mesa.","pongo",["pongo","pones","pone","ponemos"],"我把蘋果和杯子放在桌上。",8,0,"Yo","go"),
+  E("¿Tú __________ (poder) ver el sol desde (from) la ventana?","puedes",["puedes","puedo","puede","podemos"],"你從窗戶看得到太陽嗎？",1,1,"Tú","boot"),
+  E("Los niños __________ (querer) jugar con las pelotas nuevas.","quieren",["quieren","quiere","queremos","queréis"],"孩子們想玩那些新球。",7,5,"Los niños","boot"),
+  E("Nosotros __________ (oír) a los perros ladrar (bark) cerca del río.","oímos",["oímos","oigo","oyes","oyen"],"我們聽見狗在河邊叫。",3,3,"Nosotros","y"),
+  E("Mi amigo __________ (venir) a la casa para estudiar conmigo.","viene",["viene","vengo","vienes","vienen"],"我的朋友來家裡跟我一起念書。",5,2,"Mi amigo","boot"),
+  E("El papá le __________ (dar) un sombrero a Pepe porque (because) hace mucho sol.","da",["da","doy","das","dan"],"爸爸給 Pepe 一頂帽子，因為太陽很大。",6,2,"El papá","reg"),
+  E("Vosotros __________ (tener) unas camisas muy bonitas para la fiesta (party).","tenéis",["tenéis","tienen","tenemos","tienes"],"你們有很漂亮的襯衫要去參加派對。",0,4,"Vosotros","nos"),
+  E("¿Ustedes __________ (ir) a comprar (buy) unas latas de Coca-Cola?","van",["van","vais","vamos","voy"],"你們要去買幾罐可口可樂嗎？（ustedes 的變化跟 ellos 一樣）",4,5,"Ustedes","irreg"),
+  E("Yo siempre __________ (decir) “¡Hasta luego!” a mis amigos.","digo",["digo","dice","dices","dicen"],"我總是跟朋友說「再見！」",2,0,"Yo","go"),
+  E("Nosotros __________ (poner) los zapatos debajo (under) de la cama.","ponemos",["ponemos","pongo","ponen","ponéis"],"我們把鞋子放在床底下。",8,3,"Nosotros","reg"),
+  E("¿Tú __________ (tener) el reloj de tu abuelo (grandpa)?","tienes",["tienes","tiene","tengo","tienen"],"你有你爺爺的手錶嗎？",0,1,"Tú","boot"),
+  E("Los niños __________ (venir) de la escuela muy cansados.","vienen",["vienen","viene","venimos","vengo"],"孩子們從學校回來，非常累。",5,5,"Los niños","boot"),
+  E("Yo no __________ (poder) ver mis zapatos.","puedo",["puedo","puedes","puede","podemos"],"我看不到我的鞋子。",1,0,"Yo","boot"),
+  E("Vosotros __________ (querer) ir al río con los perros.","queréis",["queréis","quieren","queremos","quieres"],"你們想帶著狗去河邊。",7,4,"Vosotros","nos"),
+  E("Las profesoras siempre __________ (dar) turrones buenos a sus alumnos.","dan",["dan","da","damos","das"],"女老師們總是給學生好吃的杏仁糖（turrón）。",6,5,"Las profesoras","reg"),
+  E("¿Qué __________ (decir) vosotras sobre (about) las ventanas de la casa?","decís",["decís","dicen","decimos","dices"],"你們對這間房子的窗戶有什麼看法？（vosotras 的變化跟 vosotros 一樣）",2,4,"Vosotras","nos"),
+  E("Nosotros __________ (tener) unas sombrillas para protegernos (protect) del sol.","tenemos",["tenemos","tienen","tenéis","tengo"],"我們有遮陽傘來擋太陽。",0,3,"Nosotros","nos"),
+  E("Mi amiga __________ (poner) las pelotas dentro (inside) de la caja.","pone",["pone","pongo","pones","ponen"],"我的朋友（女）把球放進箱子裡。",8,2,"Mi amiga","reg"),
+  E("Yo __________ (oír) a los niños jugar cuando (when) estoy en la playa.","oigo",["oigo","oyo","oyes","oímos"],"我在海邊的時候聽見孩子們在玩。",3,0,"Yo","go"),
+  E("¿Tú __________ (querer) comer una manzana ahora (now)?","quieres",["quieres","quiere","quiero","quieren"],"你現在想吃一顆蘋果嗎？",7,1,"Tú","boot"),
+  E("Las familias __________ (ir) al parque por la tarde.","van",["van","va","vamos","vais"],"那些家庭下午去公園。",4,5,"Las familias","irreg"),
+  E("Ustedes __________ (poder) usar el teléfono si es una emergencia (emergency).","pueden",["pueden","podemos","podéis","puede"],"如果是緊急情況，你們可以使用電話。（ustedes 的變化跟 ellos 一樣）",1,5,"Ustedes","boot"),
+  E("Yo __________ (dar) un vaso de agua a mi amigo.","doy",["doy","da","das","damos"],"我給朋友一杯水。",6,0,"Yo","oy"),
+  E("Nosotros __________ (venir) a la playa felices.","venimos",["venimos","vienen","vengo","venís"],"我們開心地來到海邊。",5,3,"Nosotros","nos")];
+
  const adj=[
   {cat:"長度",en:"Length",rows:[
    {zh:"短",en:"short",forms:["corto","corta","cortos","cortas"],ex:"Las piernas cortas.",exen:"The short legs.",exzh:"短短的腿"},
@@ -81,11 +84,28 @@ const LAB=(function(){
  const say=[];const put=s=>{if(s&&!say.includes(s))say.push(s)};
  verbs.forEach(v=>{put(v.inf.toLowerCase());put(v.ger)});                                         // 9 不定詞（小寫）、9 現在分詞（小寫）
  verbs.forEach(v=>v.forms.forEach((f,p)=>{put(pers.say[p]+" "+f);put(f)}));                         // 54 句「人稱＋動詞」、54 個變化形
+ /* 故事 El Monstruo 的 Completa el Vocabulario（講義 12 項）＋故事關鍵名詞 monstruo／linterna */
+ const vocab=[
+  {es:"Silencioso",forms:["Silencioso","Silenciosa","Silenciosos","Silenciosas"],zh:"安靜的",en:"silent",ex:"La casa es grande y silenciosa.",exen:"The house is big and silent.",cat:"形容詞"},
+  {es:"Arriba",forms:["Arriba"],zh:"樓上、上面",en:"upstairs / above",ex:"Mis amigos y yo estamos arriba.",exen:"My friends and I are upstairs.",cat:"位置"},
+  {es:"Abajo",forms:["Abajo"],zh:"樓下、下面",en:"downstairs / below",ex:"El ruido viene de abajo.",exen:"The noise comes from downstairs.",cat:"位置"},
+  {es:"Encendido",forms:["Encendido","Encendida","Encendidos","Encendidas"],zh:"開著的（燈、電視）",en:"on / turned on",ex:"La televisión está encendida.",exen:"The TV is on.",cat:"形容詞"},
+  {es:"Ruido",forms:["Ruido"],zh:"聲音、噪音",en:"noise",ex:"Oímos un ruido grande.",exen:"We hear a loud noise.",cat:"名詞"},
+  {es:"Escalera",forms:["Escalera"],zh:"樓梯；也可指梯子",en:"staircase / ladder",ex:"Oímos pasos en la escalera.",exen:"We hear steps on the staircase.",cat:"名詞"},
+  {es:"Hacia nosotros",forms:["Hacia nosotros"],zh:"朝我們這邊",en:"towards us",ex:"Está viniendo hacia nosotros.",exen:"It is coming towards us.",cat:"片語"},
+  {es:"Hacia la puerta",forms:["Hacia la puerta"],zh:"朝門口",en:"towards the door",ex:"Caminan hacia la puerta.",exen:"They walk towards the door.",cat:"片語"},
+  {es:"Mano",forms:["Mano"],zh:"手",en:"hand",ex:"Ana da su mano a Marta.",exen:"Ana gives her hand to Marta.",cat:"名詞"},
+  {es:"Habitación",forms:["Habitación"],zh:"房間",en:"room",ex:"Está caminando por la habitación.",exen:"It is walking around the room.",cat:"名詞"},
+  {es:"Con cuidado",forms:["Con cuidado"],zh:"小心、謹慎地",en:"carefully",ex:"Vamos hacia la ventana con mucho cuidado.",exen:"We go towards the window very carefully.",cat:"片語"},
+  {es:"Jardín",forms:["Jardín"],zh:"花園、庭院",en:"garden",ex:"¿Queréis saltar al jardín?",exen:"Do you want to jump into the garden?",cat:"名詞"},
+  {es:"Monstruo",forms:["Monstruo"],zh:"怪物",en:"monster",ex:"El monstruo pone su mano en la puerta.",exen:"The monster puts its hand on the door.",cat:"名詞"},
+  {es:"Linterna",forms:["Linterna"],zh:"手電筒、提燈",en:"flashlight / lantern",ex:"¿Tienes la linterna?",exen:"Do you have the flashlight?",cat:"名詞"}];
  ej.forEach(q=>{put(q.say);put(q.qSay)});
  adj.forEach(c=>c.rows.forEach(r=>{r.forms.forEach(put);put(r.ex)}));
  body.forEach(b=>put(b.es));aq.kinds.forEach(k=>k.ex.forEach(put));aq.ans.forEach(put);aq.qs.forEach(put);
- ["Yo voy allí.","Yo vengo aquí.","Quiero comer.","Puedo ir."].forEach(put);
- return {verbs,pers,ej,adj,body,aq,say};
+ vocab.forEach(w=>{w.forms.forEach(put);put(w.ex)});
+ ["Yo voy allí.","Yo vengo aquí.","Quiero comer.","Puedo ir.","No lo sé.","¡Vamos a la ventana!","Oh, es papá."].forEach(put);
+ return {verbs,pers,ej,adj,body,aq,vocab,say};
 })();
 /* ===== 單字卡 ===== */
 const V=LAB.verbs,PS=LAB.pers;
@@ -134,25 +154,27 @@ const chars=[
  CH("Winnie the Pooh","小熊維尼"),CH("Anpanman","麵包超人"),CH("La Reina Elsa","艾莎女王"),CH("Los Minions (Esbirro)","小小兵","Los Minions"),CH("Shin-chan","蠟筆小新"),
  CH("Doraemon","哆啦A夢"),CH("Detective Conan","名偵探柯南"),CH("Naruto","鳴人（火影忍者）"),CH("Bob Esponja","海綿寶寶"),CH("Peppa Pig (Pepa Cerdo)","佩佩豬","Peppa Pig"),
  CH("Pikachu","皮卡丘"),CH("Jigglypuff","胖丁"),CH("Squirtle","傑尼龜"),CH("Mario","瑪利歐")];
+/* 故事單字卡（講義 Completa el Vocabulario 12 項＋monstruo／linterna）。形容詞四段走回音法；英文翻譯另做獨立卡。 */
+const VDISP={Mano:"La mano",Habitación:"La habitación",Escalera:"La escalera",Jardín:"El jardín",Monstruo:"El monstruo",Linterna:"La linterna",Ruido:"El ruido",Silencioso:"Silencioso / a / os / as",Encendido:"Encendido / a / os / as"};
+const VC=LAB.vocab.map(w=>{const card={w:VDISP[w.es]||w.es,say:w.es,zh:w.zh,pos:"故事單字・"+w.cat,ex:w.ex,exen:w.exen};if(w.forms.length>1)card.parts=w.forms;return card});
+const VE=LAB.vocab.map(w=>({w:w.en[0].toUpperCase()+w.en.slice(1),lang:"en",zh:w.zh+"（英文，對應 "+w.es.toLowerCase()+"）",pos:"英文｜故事單字"}));
 /* 小測驗：直接由 LAB.ej（課文「句子擂台」同一份）產生，題目／答案完全一致；選項順序固定但依題號輪轉，答案不會都在第一個 */
 const PN=["Yo","Tú","Ella／Él","Nosotros","Vosotros","Ellos"];
-const ZL=q=>q.type==="conj"?PN[q.p]+"・"+V[q.v].inf.toLowerCase():q.type==="ger"?"現在分詞・"+V[q.v].inf.toLowerCase():"Adivina Quién・"+({tiene:"tener 擁有",es:"ser 本質",está:"estar 狀態／位置",adj:"形容詞性數一致"}[q.why]||"");
+const ZL=q=>q.type==="conj"?(q.subj&&q.subj!==PN[q.p]&&q.subj!=="Yo"&&q.subj!=="Tú"&&q.subj!=="Nosotros"&&q.subj!=="Vosotros"?q.subj+"（"+PN[q.p]+"）":PN[q.p])+"・"+V[q.v].inf.toLowerCase():q.type==="ger"?"現在分詞・"+V[q.v].inf.toLowerCase():"Adivina Quién・"+({tiene:"tener 擁有",es:"ser 本質",está:"estar 狀態／位置",adj:"形容詞性數一致"}[q.why]||"");
 const QZ=LAB.ej.map((q,i)=>{const r=i%4;return {q:q.q,z:ZL(q)+"｜"+q.zh,o:q.o.slice(r).concat(q.o.slice(0,r)),a:q.a,say:q.say,show:q.say}});
-/* 口說：動詞 12 句＋Adivina Quién 8 句 */
+/* 口說（v9）：講義 Practice 26 句＋故事 8 句＋Adivina Quién 8 句 */
 const D=(q,a,pic,tag)=>({q,a:[a],pic,tag});
-const DK=[
- D("你家有一隻狗，說：我有一隻狗。","Yo tengo un perro.",["1f415",1],"動詞・tener"),
- D("你想請朋友過來，問：你可以來這裡嗎？","¿Puedes venir aquí?",["1f3c3",1],"動詞・poder／venir"),
- D("你聽到有人在放音樂，說：我聽到音樂。","Yo oigo música.",["1f3b5",1],"動詞・oír"),
- D("早上要出門了，說：我去學校。","Yo voy a la escuela.",["1f3eb",1],"動詞・ir"),
- D("你和朋友要一起去公園，說：我們去公園。","Nosotros vamos al parque.",["1f333",1],"動詞・ir"),
- D("別人問你從哪裡來，說：我來自台灣。","Yo vengo de Taiwán.",["1f30f",1],"動詞・venir"),
- D("你把一個水果拿給朋友，說：我給朋友一個水果。","Yo doy una fruta a mi amigo.",["1f34e",1],"動詞・dar"),
- D("你口渴了，說：我要水。","Yo quiero agua.",["1f4a7",1],"動詞・querer"),
- D("你把手機放到桌上，說：我把電話放在這裡。","Yo pongo el teléfono aquí.",["1f4f1",1],"動詞・poner"),
- D("大家都同意，你說：他們說好。","Ellos dicen que sí.",["1f44d",1],"動詞・decir"),
- D("你介紹朋友，說：她有一個大家庭。","Ella tiene una familia grande.",["1f46a",1],"動詞・tener"),
- D("你和朋友都有空，說：我們可以去那裡。","Nosotros podemos ir allí.",["1f6b6",2],"動詞・poder／ir"),
+const DK=LAB.ej.map((q,i)=>D(q.zh+" 用 "+V[q.v].inf.toLowerCase()+" 說完整句。",q.say,[["1f3e0","1f3eb","1f34e","2600","26bd","1f415","1f465","1f454","1f455","1f379","1f44b","1f45e","231a","1f3eb","1f45e","1f415","1f36c","1f3e0","2600","26bd","1f3d6","1f34e","1f333","1f4f1","1f4a7","1f3d6"][i],1],"講義練習 "+(i+1)));
+const DKST=[
+ D("我們聽見很大的聲響，說：我們聽見一個很大的聲音。","Oímos un ruido grande.",["1f50a",1],"故事 El Monstruo"),
+ D("Marta 聽到怪聲，問：那是什麼？","¿Qué es eso?",["1f914",1],"故事 El Monstruo"),
+ D("你不知道那是什麼，說：我不知道。","No lo sé.",["1f937",1],"故事 El Monstruo"),
+ D("Luis 問 Marta：你有手電筒嗎？","¿Tienes la linterna?",["1f526",1],"故事 El Monstruo"),
+ D("你害怕，鑽到床底下，說：我到床底下去。","Voy debajo de la cama.",["1f6cf",1],"故事 El Monstruo"),
+ D("Luis 喊：我們去窗戶那邊！","¡Vamos a la ventana!",["1f6aa",1],"故事 El Monstruo"),
+ D("Ana 問大家：你們想跳到花園裡嗎？","¿Vosotros queréis saltar al jardín?",["1f33f",1],"故事 El Monstruo"),
+ D("最後發現那是爸爸，Ana 說：噢，是爸爸。","Oh, es papá.",["1f468",1],"故事 El Monstruo")];
+const DKAQ=[
  D("玩猜角色遊戲，問對方：你的角色有大大的頭嗎？","¿Tu personaje tiene la cabeza grande?",["1f464",1],"Adivina Quién"),
  D("玩猜角色遊戲，問對方：你的角色很高嗎？","¿Tu personaje es alto?",["1f4cf",1],"Adivina Quién"),
  D("玩猜角色遊戲，問對方：你的角色坐著嗎？","¿Tu personaje está sentado?",["1fa91",1],"Adivina Quién"),
@@ -171,10 +193,38 @@ groups:[
  G("Adivina Quién 問句與回答","問句",aqc),
  G("形容詞（長度・高度・寬度）","形容詞",adjc),
  G("身體與衣服","身體",bodyc),
- G("角色 Personajes","角色",chars)],
+ G("角色 Personajes","角色",chars),
+ G("故事單字 El Monstruo","故事單字",VC),
+ G("故事英文 silent / noise…","故事英文",VE)],
 quiz:QZ,
-decks:[{name:"看情境說動詞與描述",kind:"say",lab:"看到情境，先自己用西班牙文說說看：",items:DK}],
+decks:[
+ {name:"講義練習句",kind:"say",lab:"看到中文情境，先自己用西班牙文把講義練習句說出來：",items:DK},
+ {name:"故事 El Monstruo",kind:"say",lab:"看到情境，先自己用西班牙文說說看：",items:DKST},
+ {name:"Adivina Quién",kind:"say",lab:"看到情境，先自己用西班牙文說說看：",items:DKAQ}],
 texts:[
+ {id:"st",
+  title:"講義故事：El Monstruo",
+  tag:"可跟讀・點任一句可單獨聽（灰字是中文翻譯）。講義把 eso 寫成 éso（多了重音），這裡用正確拼法 eso。",
+  paras:[
+   ["La casa es grande y silenciosa.","Mis amigos y yo estamos arriba.","La televisión está encendida, pero nadie la mira.","Oímos un ruido grande.","El ruido viene de abajo."],
+   ["¿Qué es eso? —dice Marta.","No lo sé —digo yo."],
+   ["Queremos saber qué pasa, pero no podemos ir abajo.","De repente, oímos pasos lentos en la escalera: ¡está viniendo hacia nosotros!"],
+   ["Marta, ¿tienes la linterna? —pregunta Luis.","No, no la tengo —dice ella."],
+   ["Luis y Ana caminan hacia la puerta, pero yo voy debajo de la cama."],
+   ["El monstruo pone su mano en la puerta. Es muy grande.","Yo pongo mis manos en mis ojos porque no quiero mirar.","Está caminando por la habitación."],
+   ["¡Rápido! —dice Luis— ¡Vamos a la ventana!","Estamos yendo hacia la ventana con mucho cuidado.","Mis amigos dicen que el monstruo es grande y negro.","¿Vosotros queréis saltar al jardín? —pregunta Ana.","¡Sí! —dicen ellos."],
+   ["Ellos ponen una escalera en la ventana.","Ana da su mano a Marta.","Todos vamos fuera de la casa y miramos hacia la casa.","El monstruo está en la casa, él mira desde la ventana enfadado."],
+   ["Oh, es papá —dice Ana."]],
+  zh:[
+   ["房子又大又安靜。","我和朋友在樓上。","電視開著，可是沒有人在看。","我們聽見很大的聲響。","聲音從樓下傳來。"],
+   ["「那是什麼？」Marta 說。","「我不知道。」我說。"],
+   ["我們想知道發生什麼事，可是沒辦法下樓。","突然，我們聽見樓梯上緩慢的腳步聲：它正朝我們走來！"],
+   ["「Marta，你有手電筒嗎？」Luis 問。","「沒有，我沒有。」她說。"],
+   ["Luis 和 Ana 走向門口，可是我鑽到床底下。"],
+   ["怪物把手放在門上。它非常大。","我用手遮住眼睛，因為我不想看。","它正在房間裡走。"],
+   ["「快！」Luis 說：「我們去窗戶那邊！」","我們小心翼翼地走向窗戶。","我的朋友們說怪物又大又黑。","「你們想跳到花園裡嗎？」Ana 問。","「要！」他們說。"],
+   ["他們把梯子架在窗戶上。（這裡的 escalera 是梯子）","Ana 把手伸給 Marta。","我們全部走到屋外，回頭看房子。","怪物還在屋裡，它從窗戶生氣地看著。"],
+   ["「噢，是爸爸。」Ana 說。"]]},
  {id:"vb",
   title:"動詞例句",
   tag:"可跟讀・每個動詞兩句（灰字是中文翻譯）",

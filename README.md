@@ -6,8 +6,8 @@
 - 每個單元：`weekNN.html` ＋ `weekNN-data.js`（`window.WEEK`）＋ `weekNN-audio.js`（文字→mp3）＋ `weekNN-icons.js`；共用 `unit.js`、`speech.js`、`rw.js`、`rpg.js`、`style.css`。
 - 單元 0–5 的音檔取自原版站（真人／原版課程音檔，保持不動）；單元 6、7 的音檔用 edge-tts（Alvaro／Jenny）產生，檔名 `es_<sha1 16 位>.mp3`／`en_<sha1 16 位>.mp3`（雜湊只依文字，不含語音名稱）。
 - 單元 6 的課文分頁另外載入 `week06-extra.js`（`build_pages.js` 的 `extra` 旗標，body 加 class `u6`）：解說、指示詞表格、esto／eso、常見錯誤與口訣、3 個記憶遊戲；資料在 `week06-data.js` 的 `lab`，會念的字列在 `lab.say`。遊戲答對紀錄存在 localStorage `esBoxerU6G1`。
-- 單元 7 的課文分頁載入 `week07-extra.js`（body class `u7`）：目錄、9 個動詞總覽、規律（yo-go／靴子／-oy 家族）、變位大表（可點播、靴子格子著色）、Adivina Quién（問句公式、形容詞表、身體詞）、常見錯誤・口訣、3 個有語音的記憶遊戲（變位擂台、變位拼圖、句子擂台）。會念的字在 `week07-data.js` 的 `lab.say`（`node tools/gen_week07_audio.js` 補 mp3）。遊戲答對紀錄存在 localStorage `esBoxerU7G1`，XP 為 `RW.emit({uid:"u7",t:"quiz",…})`。
-- 單元 7｜動詞 Verbos 2（tener・poder・decir・oír・ir・venir・dar・querer・poner 的現在式、現在分詞）＋ Adivina Quién（描述角色）：單字卡 129 張（動詞、Gerundio、54 張變位、英文、問句與回答、形容詞、身體、20 個角色）、跟讀 3 組、小測驗 26 題、口說 20 題。資料在 `week07-data.js`，其中 `lab`（verbs、pers、ej、adj、body、aq、say）供課文分頁的表格與遊戲使用（`week07-extra.js` 為下一階段，目前未載入）。講義的 váis／dáis 筆誤一律用現行拼法 vais／dais。
+- 單元 7 的課文分頁載入 `week07-extra.js`（body class `u7`）：目錄、9 個動詞總覽、規律（yo-go／靴子／-oy 家族）、變位大表（可點播、靴子格子著色）、Adivina Quién（問句公式、形容詞表、身體詞）、講義故事 El Monstruo、故事單字表、常見錯誤・口訣、3 個有語音的記憶遊戲（變位擂台、變位拼圖、句子擂台＝講義 Practice 26 題）。會念的字在 `week07-data.js` 的 `lab.say`（`node tools/gen_week07_audio.js` 補 mp3）。遊戲答對紀錄存在 localStorage `esBoxerU7G1`，XP 為 `RW.emit({uid:"u7",t:"quiz",…})`。
+- 單元 7｜動詞 Verbos 2（tener・poder・decir・oír・ir・venir・dar・querer・poner 的現在式、現在分詞）＋ Adivina Quién（描述角色）＋講義練習與故事 El Monstruo：單字卡 157 張、跟讀 4 組（故事 25 句＋動詞例句 18＋形容詞 6＋問與答 6）、小測驗用講義 Practice 26 題、口說 42 題。資料在 `week07-data.js`（`lab` 含 verbs、pers、ej、adj、body、aq、vocab、say）。講義的 váis／dáis 筆誤一律用現行拼法 vais／dais；故事裡的 éso 改為 eso。
 - 圖示：Twemoji（CC-BY 4.0）。
 
 ## 工具（node，無相依套件）
