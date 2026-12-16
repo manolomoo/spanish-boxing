@@ -425,5 +425,23 @@ body.u7 .u7-ul{margin:8px 0 0;padding-left:1.2em;font-size:17px;line-height:1.6}
 body.u7 .u7-sv{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 body.u7 .u7-sv .u7-say{font-size:18px;padding:8px 12px;min-height:44px}
 body.u7 .u7-vocg{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+
+/* v10 響應式（≥768px；手機不變） */
+@media (min-width:768px){
+body.u7 .u7-toc{flex-wrap:wrap;overflow-x:visible}
+}
+@media (min-width:1024px){
+body.u7 #u7-game{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
+body.u7 .u7-go{max-width:440px;align-self:center}
+body.u7 .u7-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+body.u7 .u7-cell b{font-size:28px}
+}
+@media (min-width:1024px){
+body.u7 .u7-vg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+body.u7 .u7-adjw,body.u7 .u7-vocg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+}
+@media (min-width:1280px){
+body.u7 .u7-adjw,body.u7 .u7-vocg{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 `;document.head.appendChild(css);
 })();

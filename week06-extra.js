@@ -294,5 +294,16 @@ body.u6 #sec-t .tx>b{font-size:22px!important}
 body.u6 #sec-t .sn{font-size:22px;line-height:1.5}
 body.u6 #sec-t .showzh .zhs{font-size:17px}body.u6 #sec-t .gl{font-size:16px}
 body.u6 #sec-t .tx .mu{font-size:15px!important}
+
+/* v10 響應式（≥768px；手機不變） */
+@media (min-width:768px){
+body.u6 .u6-toc{flex-wrap:wrap;overflow-x:visible}
+}
+@media (min-width:1024px){
+body.u6 #u6-game{max-width:860px;width:100%;margin-left:auto;margin-right:auto}
+body.u6 .u6-go{max-width:440px;align-self:center}
+body.u6 .u6-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+body.u6 .u6-cell b{font-size:28px}
+}
 `;document.head.appendChild(css);
 })();

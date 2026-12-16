@@ -61,3 +61,56 @@ a.nav{color:var(--ac)}
 .dic{width:84px;height:84px;margin:0 auto}.dic:empty{display:none}.dic:has(.n2){width:140px}.dic:has(.n3){width:200px}
 #hk .b{flex:1 1 40px;padding:8px;font-size:17px}#hk .b:disabled{opacity:.35}
 .ft{font-size:12px;color:var(--mu);line-height:1.6;margin-top:6px}
+
+/* ===== v10 響應式：平板／電腦加寬（≤767px 手機版完全不變） ===== */
+@media (min-width:768px){
+.w{max-width:760px;padding:10px 20px 20px}
+.jump{margin:0 -20px;padding-left:12px;padding-right:12px}
+.jump button{font-size:17px}
+h2{font-size:21px}
+}
+@media (min-width:900px){
+.w{max-width:860px}
+.ga{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+.w{max-width:1000px}
+.box{padding:20px}
+/* 單字頁：左邊大卡＋控制鈕，右邊單字卡 */
+#sec-v{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 20px;align-items:start}
+#sec-v>*{grid-column:1;min-width:0}
+#sec-v>#grp{grid-column:1/-1;grid-row:1}
+#sec-v>.bc{grid-row:2}
+#sec-v>.row:has(>#o1){grid-row:3}
+#sec-v>.row:has(>#pl){grid-row:4}
+#sec-v>.mu{grid-row:5}
+#sec-v>#rate{grid-row:6}
+#sec-v>.box:has(>#ga){grid-column:2;grid-row:2/span 5;align-self:stretch}
+.bc .big{font-size:42px}.bc .big.md{font-size:30px}.bc .big.lg{font-size:23px}
+.bc .ic{width:80px;height:80px}.bc .ic:has(.n2){width:140px}.bc .ic:has(.n3){width:196px}
+.b{font-size:18px}
+/* 其他頁：小測驗｜口說 並排 */
+#sec-o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#sec-o>*{min-width:0}
+#sec-o>.box:nth-of-type(n+3),#sec-o>#rw,#sec-o>.ft{grid-column:1/-1}
+.sen{font-size:22px}
+/* 課文／跟讀 */
+.sn{font-size:19px}
+#texts{gap:16px!important}
+}
+@media (min-width:1280px){
+.w{max-width:1200px}
+#sec-v{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+}
+@media (min-width:1440px){
+.ga{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+/* 右上角 Lv 小窗：電腦版空間夠時不壓到內容 */
+/* 768–1439px：右側沒有足夠空白放小窗 → 小窗改成隨頁面捲動（absolute），捲動時不會蓋住內容 */
+@media (min-width:768px) and (max-width:1439px){
+body .rp-mini{position:absolute}
+}
+/* ≥1440px：置中欄寬縮到兩側各留 ≥200px，小窗落在右側空白處 */
+@media (min-width:1440px){
+body:has(.rp-mini) .w{max-width:min(1200px,calc(100vw - 400px))}
+}
