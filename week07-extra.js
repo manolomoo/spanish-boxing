@@ -25,6 +25,7 @@ const U=()=>{try{TTS.unlock()}catch(e){}};
 async function say(keys,el){if(typeof stop==="function")stop();if(el)el.classList.add("u7-on");
  try{for(const k of keys){const d=await play1(k);if(d==null)break}}finally{if(el)el.classList.remove("u7-on")}}
 const sp=(k,txt,cls)=>{String(k).split("|").forEach(K);return `<button type="button" class="u7-say${cls?" "+cls:""}" data-say="${esc(k)}">🔊 ${txt||esc(k)}</button>`};
+sec.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const b=e.target.closest&&e.target.closest("[data-say][role=\"button\"]");if(!b||b.tagName==="BUTTON")return;e.preventDefault();b.dispatchEvent(new MouseEvent("click",{bubbles:true}))});
 sec.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b||!sec.contains(b))return;U();say(b.dataset.say.split("|"),b)});
 
 /* ===== 動詞資料與解說 ===== */
@@ -112,6 +113,42 @@ const vocabCards=(L.vocab||[]).map(w=>`<div class="u7-adjc">
   ${sp(K(w.ex))}<div class="u7-zh">${esc(w.exen)}</div>
  </div>`).join("");
 
+/* ===== v11 講義圖：身體圖、形容詞相反詞、故事插圖（圖來自 A4 講義 PDF） ===== */
+const person=o=>`<svg viewBox="0 0 60 120" class="u7-fig" aria-hidden="true"><circle cx="30" cy="${o.headY||14}" r="${o.headR||11}" fill="#ffd9a8" stroke="#333" stroke-width="2"/>`
+ +`<rect x="${30-o.w/2}" y="${o.top||27}" width="${o.w}" height="${o.hip-(o.top||27)}" rx="${o.w/3}" fill="${o.c}" stroke="#333" stroke-width="2"/>`
+ +`<rect x="${30-o.w/2-7}" y="${(o.top||27)+3}" width="6" height="${o.arm||26}" rx="3" fill="${o.c}" stroke="#333" stroke-width="1.6"/>`
+ +`<rect x="${30+o.w/2+1}" y="${(o.top||27)+3}" width="6" height="${o.arm||26}" rx="3" fill="${o.c}" stroke="#333" stroke-width="1.6"/>`
+ +`<rect x="21" y="${o.hip}" width="7" height="${112-o.hip}" rx="3" fill="#3b5b8a" stroke="#333" stroke-width="1.6"/>`
+ +`<rect x="32" y="${o.hip}" width="7" height="${112-o.hip}" rx="3" fill="#3b5b8a" stroke="#333" stroke-width="1.6"/></svg>`;
+const bar=(y1,y2,c)=>`<svg viewBox="0 0 60 120" class="u7-fig" aria-hidden="true"><line x1="30" y1="${y1}" x2="30" y2="${y2}" stroke="${c}" stroke-width="9" stroke-linecap="round"/><line x1="14" y1="${y1}" x2="46" y2="${y1}" stroke="#333" stroke-width="2.5"/><line x1="14" y1="${y2}" x2="46" y2="${y2}" stroke="#333" stroke-width="2.5"/></svg>`;
+const OPP=[
+ {cat:"高度 Height",a:["alto","高"],b:["bajo","矮"],sa:person({c:"#e57373",top:27,hip:66,w:20}),sb:person({c:"#64b5f6",headY:44,headR:10,top:56,hip:82,w:18,arm:20})},
+ {cat:"寬度 Width",a:["gordo","胖"],b:["delgado","瘦"],sa:person({c:"#e57373",top:27,hip:68,w:40,arm:26}),sb:person({c:"#64b5f6",top:27,hip:66,w:13,arm:26})},
+ {cat:"長度 Length",a:["largo","長"],b:["corto","短"],sa:bar(6,114,"#e57373"),sb:bar(50,80,"#64b5f6")}];
+const oppi=(svg,[w,zh])=>`<button type="button" class="u7-oppi" data-say="${esc(K(w))}" aria-label="${w} ${zh}">${svg}<b>${w}</b><span>${zh}</span></button>`;
+const oppHTML=`<div class="u7-k u7-oppk"><b>🖼️ 形容詞相反詞：看圖記</b><p class="u7-s">點圖或單字聽發音。</p><div class="u7-opp">${OPP.map(o=>`<div class="u7-oppc"><div class="u7-opph">${o.cat}</div><div class="u7-oppr">${oppi(o.sa,o.a)}<div class="u7-vs" aria-hidden="true">↔</div>${oppi(o.sb,o.b)}</div></div>`).join("")}</div></div>`;
+const bl=(k,x,y,anchor,es,zh,rx,ry,rw,rh)=>`<g class="u7-bl" data-say="${esc(K(k))}" role="button" tabindex="0" aria-label="${es} ${zh}"><rect class="u7-blbg" x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="8"/><text class="u7-ble" x="${x}" y="${y}" text-anchor="${anchor}">${es}</text><text class="u7-blz" x="${x}" y="${y+16}" text-anchor="${anchor}">${zh}</text></g>`;
+const bodySVG=`<svg viewBox="0 0 440 300" class="u7-bodysvg" role="group" aria-label="身體部位圖，點標籤聽發音">
+<defs><marker id="u7ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+<path d="M176 44 Q180 8 220 8 Q260 8 264 44 Z" fill="#c0392b" stroke="#333" stroke-width="2"/><ellipse cx="220" cy="45" rx="62" ry="8" fill="#a5281b" stroke="#333" stroke-width="2"/>
+<circle cx="220" cy="70" r="34" fill="#ffd9a8" stroke="#333" stroke-width="2"/>
+<circle cx="208" cy="64" r="3.5" fill="#333"/><circle cx="232" cy="64" r="3.5" fill="#333"/>
+<path d="M220 68 L214 84 L224 84" fill="none" stroke="#a0673a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M208 92 Q220 100 232 92" fill="none" stroke="#333" stroke-width="2"/>
+<rect x="150" y="112" width="22" height="92" rx="11" fill="#f2b36b" stroke="#333" stroke-width="2"/><rect x="268" y="112" width="22" height="92" rx="11" fill="#f2b36b" stroke="#333" stroke-width="2"/>
+<path d="M176 110 L264 110 L270 196 L170 196 Z" fill="#4a90d9" stroke="#333" stroke-width="2"/>
+<rect x="184" y="196" width="30" height="92" rx="10" fill="#3b5b8a" stroke="#333" stroke-width="2"/><rect x="226" y="196" width="30" height="92" rx="10" fill="#3b5b8a" stroke="#333" stroke-width="2"/>
+<ellipse cx="197" cy="290" rx="19" ry="7" fill="#444"/><ellipse cx="243" cy="290" rx="19" ry="7" fill="#444"/>
+<g stroke="#555" stroke-width="1.6" marker-end="url(#u7ar)"><line x1="112" y1="66" x2="182" y2="68"/><line x1="112" y1="152" x2="148" y2="156"/><line x1="112" y1="242" x2="182" y2="240"/><line x1="330" y1="82" x2="226" y2="82"/><line x1="330" y1="146" x2="262" y2="150"/><line x1="330" y1="182" x2="268" y2="176"/></g>
+${bl("La cabeza",106,62,"end","La cabeza","頭",4,42,104,40)}
+${bl("Los brazos",106,148,"end","Los brazos","手臂",4,128,104,40)}
+${bl("Las piernas",106,238,"end","Las piernas","腿",4,218,104,40)}
+${bl("La nariz",336,78,"start","La nariz","鼻子",332,58,104,40)}
+${bl("El torso",336,142,"start","El torso","上半身",332,122,104,40)}
+${bl("La ropa",336,178,"start","La ropa","衣服",332,158,104,40)}
+</svg>`;
+const bodyHTML=`<div class="u7-bodyfig"><div class="u7-bodycard">${bodySVG}</div><p class="u7-s c">👆 點圖上的西文標籤聽發音（帽子＝algo en la cabeza）</p></div>`;
+
 const html=`
 <nav class="u7-toc" aria-label="課文目錄">${TOC.map(([id,t])=>`<button type="button" data-go="${id}">${t}</button>`).join("")}</nav>
 
@@ -148,7 +185,7 @@ const html=`
 
 <div class="box u7-box" id="u7-tbl"><h3>③ 變位大表（點格子聽）</h3>
  <p class="u7-s">先選動詞，再點格子：會念「人稱＋動詞」，例如 Yo tengo。</p>
- <div class="u7-vp" id="u7-vp">${V.map((v,i)=>`<button type="button" data-v="${i}">${lc(v.inf)}</button>`).join("")}</div>
+ <div class="u7-vp" id="u7-vp">${V.map((v,i)=>`<button type="button" data-v="${i}">${PIC([v.ico,1])}<span>${lc(v.inf)}</span></button>`).join("")}</div>
  <div id="u7-tb"></div>
 </div>
 
@@ -160,7 +197,8 @@ const html=`
   <p class="u7-s">答 No 時，把 <b>no</b> 放在動詞前面：<i>mi personaje <b>no</b> es alto</i>。</p></div>
  <div class="u7-k"><b>📏 形容詞表（講義那張）</b><p class="u7-s">每個形容詞有四種形式：陽單／陰單／陽複／陰複。點格子聽。</p><div class="u7-adjw">${adjCards}</div>
   <div class="u7-warn">⚠️ 形容詞要和名詞的<b>性別、單複數一致</b>：las piernas <b>cortas</b>（陰性複數），不是 <s>las piernas corto</s>。看名詞的冠詞：el／la／los／las。</div></div>
- <div class="u7-k"><b>🧍 身體與衣服</b><div class="u7-ex u7-bd">${L.body.map(b=>`<div>${sp(b.es)}<span class="u7-zh">${b.zh}</span></div>`).join("")}</div></div>
+ ${oppHTML}
+ <div class="u7-k"><b>🧍 身體與衣服</b><div class="u7-bodyrow"><div class="u7-ex u7-bd">${L.body.map(b=>`<div>${sp(b.es)}<span class="u7-zh">${b.zh}</span></div>`).join("")}</div>${bodyHTML}</div></div>
  <div class="u7-k"><b>🤔 tener、ser、estar 差在哪？</b>
   <div class="u7-cmp"><div><b class="u7-red">tener 擁有</b>${sp("¿Tiene la cabeza grande?")}<span class="u7-zh">有大大的頭（擁有的東西）</span></div>
   <div><b class="u7-or">ser 本質</b>${sp("¿Es alto?")}<span class="u7-zh">很高（個子高矮、是動物或人，本來就這樣）</span></div>
@@ -171,7 +209,7 @@ const html=`
 
 <div class="box u7-box" id="u7-story"><h3>⑤ 講義故事：El Monstruo（怪物）</h3>
  <p>這是講義裡的小故事，把本課 9 個動詞都用進去了。幾個朋友在樓上聽音樂，忽然聽見樓下有很大的聲響，還有人正走上樓……最後揭曉：那個「怪物」其實是爸爸。</p>
- <p>完整故事在最下面「跟讀」，可以一句一句聽、跟讀。先看幾個寫法上的提醒：</p>
+ <p>完整故事在最下面「跟讀」，旁邊有 5 張故事插圖，可以一句一句聽、跟讀。先看幾個寫法上的提醒：</p>
  <ul class="u7-ul">
   <li>講義把「那是什麼？」寫成 ¿Qué es <s>éso</s>?　這個字正確寫法是 <b>eso</b>（不加重音），跟單元 6 的指示詞一樣。</li>
   <li><b>escalera</b> 在故事前半是「樓梯」（聽見樓梯上的腳步聲），後來他們把 escalera 架在窗戶上，這裡是「梯子」。同一個字，兩種意思。</li>
@@ -220,6 +258,19 @@ K(L.verbs[0].ex);V.forEach(v=>{K(lc(v.inf));K(v.ex)});
 root.addEventListener("click",e=>{const g=e.target.closest(".u7-link");if(g){const t=document.getElementById(g.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return}
  const b=e.target.closest(".u7-vc,#u7-vp button");if(!b)return;U();cur=+b.dataset.v;showCur();if(b.classList.contains("u7-vc")||true)say([lc(V[cur].inf)])});
 showCur();
+
+/* 故事 El Monstruo 插圖：依段落分組（第 1–2、3–4、5–6、7–8、9 段），圖在手機放上面、電腦放左邊 */
+(function(){
+ const box=document.getElementById("tx-st"),story=box&&box.querySelector(".story");if(!story)return;
+ const pas=[...story.children].filter(e=>e.classList.contains("pa"));if(pas.length<9)return;
+ const G=[[0,1,1,"① 安靜的大房子，朋友們在樓上，電視開著"],[2,3,2,"② 樓梯上傳來腳步聲：它正朝我們走來"],[4,5,3,"③ 怪物把手放在門上，我躲到床底下"],[6,7,4,"④ 大家從窗戶的梯子爬到花園"],[8,8,5,"⑤ 原來是爸爸！"]];
+ G.forEach(([a,b,n,cap])=>{
+  const grp=document.createElement("div");grp.className="u7-sc";
+  grp.innerHTML=`<figure class="u7-scn"><img src="week07-img/story-${n}.webp?v=11" width="720" height="720" loading="lazy" decoding="async" alt="故事插圖 ${cap}"><figcaption>${cap}</figcaption></figure><div class="u7-sct"></div>`;
+  story.insertBefore(grp,pas[a]);const t=grp.querySelector(".u7-sct");
+  for(let i=a;i<=b;i++)t.appendChild(pas[i]);
+ });
+})();
 
 /* ===== 遊戲共用 ===== */
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -442,6 +493,45 @@ body.u7 .u7-adjw,body.u7 .u7-vocg{display:grid;grid-template-columns:repeat(2,mi
 }
 @media (min-width:1280px){
 body.u7 .u7-adjw,body.u7 .u7-vocg{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* v11 講義圖 */
+body.u7 .u7-bodyrow{display:flex;flex-direction:column;gap:10px}
+body.u7 .u7-bodyfig{display:flex;flex-direction:column;gap:4px;min-width:0}
+body.u7 .u7-bodycard{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:6px 4px}
+body.u7 .u7-bodysvg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;font-family:inherit}
+body.u7 .u7-bl{cursor:pointer;outline:none}
+body.u7 .u7-blbg{fill:#f3f5fa;stroke:#d5d9e4;stroke-width:1}
+body.u7 .u7-ble{font-size:17px;font-weight:800;fill:#1a1a1a}
+body.u7 .u7-blz{font-size:13px;fill:#4a4f5c}
+body.u7 .u7-bl:hover .u7-blbg,body.u7 .u7-bl:focus .u7-blbg,body.u7 .u7-bl.u7-on .u7-blbg{fill:#e3ecff;stroke:var(--ac);stroke-width:2}
+body.u7 .u7-bl.u7-on .u7-ble{fill:#1d4fd1}
+body.u7 .u7-opp{display:grid;grid-template-columns:1fr;gap:10px}
+body.u7 .u7-oppc{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px}
+body.u7 .u7-opph{font-size:16px;font-weight:800;color:var(--ac);text-align:center}
+body.u7 .u7-oppr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:4px}
+body.u7 .u7-oppi{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--fg);cursor:pointer}
+body.u7 .u7-oppi:hover,body.u7 .u7-oppi:focus-visible{border-color:var(--ln)}
+body.u7 .u7-oppi.u7-on{outline:3px solid var(--ac);background:var(--tint)}
+body.u7 .u7-fig{width:64px;height:128px;display:block}
+body.u7 .u7-oppi b{font-size:22px;line-height:1.2}
+body.u7 .u7-oppi span{font-size:15px;color:var(--mu)}
+body.u7 .u7-vs{font-size:22px;color:var(--mu);padding-bottom:30px}
+body.u7 .u7-vp button{display:flex;align-items:center;justify-content:center;gap:6px}
+body.u7 .u7-vp button .im{width:26px;height:26px;flex:none}
+body.u7 #tx-st .story{display:flex;flex-direction:column;gap:14px}
+body.u7 .u7-sc{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--ln)}
+body.u7 .u7-scn{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+body.u7 .u7-scn img{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:1/1;border-radius:14px;background:var(--bg)}
+body.u7 .u7-scn figcaption{font-size:15px;color:var(--mu);text-align:center;line-height:1.4}
+body.u7 .u7-sct{min-width:0}
+@media (min-width:640px){
+body.u7 .u7-opp{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+body.u7 .u7-bodyrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:center}
+body.u7 .u7-sc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+body.u7 .u7-scn img{max-width:300px}
 }
 `;document.head.appendChild(css);
 })();
