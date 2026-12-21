@@ -42,7 +42,7 @@ a.card:active{transform:scale(.98)}.t{display:flex;justify-content:space-between
 .vn-ban .tx b{white-space:nowrap}
 .vn-ban img{width:72px;height:72px;border-radius:16px;object-fit:cover;object-position:center}
 .vn-nav{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;background:#ffe3f1;color:#713c72;text-decoration:none;font-weight:700;font-size:14px;margin-left:8px}
-</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a class="vn-ban" href="vn.html"><img src="vn-img/nadia-normal.jpg" alt="莉娜"><span class="tx"><b>放學後的西語社</b><strong>同級生闖關</strong><small>色系 RPG｜莉娜・健太・小雪・龍一陪你闖關</small></span><span class="go">▶</span></a><div id="rpgc"></div><div id="list"></div></div>
+</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a class="vn-ban" href="vn.html"><img src="vn-img/nadia-normal.jpg" alt="莉娜"><span class="tx"><b>放學後的西語社</b><strong>同級生闖關</strong><small>日系 RPG｜莉娜・健太・小雪・龍一陪你闖關</small></span><span class="go">▶</span></a><div id="rpgc"></div><div id="list"></div></div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script>RW.home(document.getElementById("list"));RPG.home(document.getElementById("rpgc"))</script></body></html>
 `;
 const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.name}・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"></head><body${u.extra?` class="u${u.n}"`:""}><div class="w">
