@@ -22,12 +22,3 @@ node tools/build_data.js <原版站目錄>      # 從原版課程資料轉出 we
 ```
 
 本機預覽：`python3 -m http.server 8000`，開 http://localhost:8000/
-
-## 多鄰國拳王道館（v12）
-
-`duo.html`：多鄰國風格的闖關複習（首頁有入口橫幅，各單元頁頂端有「🦉🥊 道館複習」）。蜿蜒地圖 6 關：暖身刺拳（單字快選）、烏龜聽力（🔊 正常速＋🐢 慢速 0.72）、組句重拳（字磚拼句）、消消樂連擊（配對）、變位閃電拳（動詞變位；沒有變位的單元改出填空題）、魔王戰 KO 貓頭鷹（60 秒）。另有錯題急救室（愛心用完答對 3 題立刻滿血）、假想聯賽排行榜、連勝天數、XP、稱號勳章。範圍可選全部／單元 7／單元 6／基礎 U0–U5／單一單元。進度存在 localStorage `esBoxerDuo1`。
-題庫 `duo-data.js` 由 `node tools/build_duo_data.js` 從 week00–07 的資料產生，只收有現成 mp3 的西文；發音全部播放既有預錄 mp3，音效用 Web Audio 合成。
-
-```
-node tools/build_duo_data.js   # 重新產生 duo-data.js（單元資料更新後重跑）
-```

@@ -266,7 +266,7 @@ showCur();
  const G=[[0,1,1,"① 安靜的大房子，朋友們在樓上，電視開著"],[2,3,2,"② 樓梯上傳來腳步聲：它正朝我們走來"],[4,5,3,"③ 怪物把手放在門上，我躲到床底下"],[6,7,4,"④ 大家從窗戶的梯子爬到花園"],[8,8,5,"⑤ 原來是爸爸！"]];
  G.forEach(([a,b,n,cap])=>{
   const grp=document.createElement("div");grp.className="u7-sc";
-  grp.innerHTML=`<figure class="u7-scn"><img src="week07-img/story-${n}.webp?v=12" width="720" height="720" loading="lazy" decoding="async" alt="故事插圖 ${cap}"><figcaption>${cap}</figcaption></figure><div class="u7-sct"></div>`;
+  grp.innerHTML=`<figure class="u7-scn"><img src="week07-img/story-${n}.webp?v=13" width="720" height="720" loading="lazy" decoding="async" alt="故事插圖 ${cap}"><figcaption>${cap}</figcaption></figure><div class="u7-sct"></div>`;
   story.insertBefore(grp,pas[a]);const t=grp.querySelector(".u7-sct");
   for(let i=a;i<=b;i++)t.appendChild(pas[i]);
  });
