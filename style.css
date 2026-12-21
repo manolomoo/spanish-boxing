@@ -114,3 +114,7 @@ body .rp-mini{position:absolute}
 @media (min-width:1440px){
 body:has(.rp-mini) .w{max-width:min(1200px,calc(100vw - 400px))}
 }
+
+/* v12：單元頁頂端的道館入口 */
+a.duo-nav{margin-left:auto;font-weight:800;text-decoration:none;background:#58cc02;color:#fff;border-radius:12px;padding:5px 10px;border-bottom:3px solid #46a302;white-space:nowrap;font-size:14px}
+a.duo-nav:active{transform:translateY(2px);border-bottom-width:1px}
