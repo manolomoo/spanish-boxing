@@ -1,4 +1,4 @@
-/* 放學後的西語社（v14）：同級生風格視覺小說 × 西語社式闖關複習。題庫 vn-data.js（tools/build_vn_data.js）。
+/* 放學後的西語社（v15：加上當關答錯關尾重考＋1→3→7→14→30 天記憶曲線複習）：同級生風格視覺小說 × 西語社式闖關複習。題庫 vn-data.js（tools/build_vn_data.js）。
    西文發音一律播放站上既有預錄 mp3（UNIT_C←VN_DATA.aud，speech.js TTS.play）。
    角色：莉娜 Nadia（抱法鬥）、健太、小雪、龍一。進度 localStorage esBoxerVn1。 */
 (function(){
@@ -13,9 +13,9 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 /* ---------- 儲存 ---------- */
 const KEY="esBoxerVn1";let LSOK=true;try{localStorage.setItem("__d","1");localStorage.removeItem("__d")}catch(e){LSOK=false}
-const DEF=()=>({xp:0,streak:0,last:null,hearts:5,mute:false,filter:"u7",stages:{},mist:{},badges:{},st:{stages:0,perfect:0,turtle:0,boss:0,match:0,grad:0,days:0,best:0}});
+const DEF=()=>({xp:0,streak:0,last:null,hearts:5,mute:false,filter:"u7",stages:{},mist:{},srs:{},badges:{},st:{stages:0,perfect:0,turtle:0,boss:0,match:0,grad:0,days:0,best:0}});
 let S=DEF();
-try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")S=Object.assign(DEF(),o,{st:Object.assign(DEF().st,o.st||{})})}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")S=Object.assign(DEF(),o,{st:Object.assign(DEF().st,o.st||{}),mist:(o.mist&&typeof o.mist==="object"&&!Array.isArray(o.mist))?o.mist:{},srs:(o.srs&&typeof o.srs==="object"&&!Array.isArray(o.srs))?o.srs:{}})}catch(e){}
 const save=()=>{if(LSOK)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function touchDay(){const t=dayKey();if(S.last===t)return;const y=dayKey(new Date(Date.now()-864e5));S.streak=(S.last===y)?S.streak+1:1;S.last=t;S.st.days=Math.max(S.st.days,S.streak);save()}
@@ -130,6 +130,31 @@ function mistAdd(id,item){const m=S.mist[id]=S.mist[id]||Object.assign({ok:0,n:0
 function mistOk(id){const m=S.mist[id];if(!m)return false;m.ok=(m.ok||0)+1;let grad=false;if(m.ok>=2){delete S.mist[id];S.st.grad++;grad=true}save();return grad}
 const mistList=f=>Object.entries(S.mist).filter(([id,m])=>!f||f.us.includes(m.u)).map(([id,m])=>Object.assign({id},m));
 
+/* ---------- 記憶曲線（間隔重複 SRS）：1 → 3 → 7 → 14 → 30 天，用本地日曆日計算 ---------- */
+const SRS_DAYS=[1,3,7,14,30], SRS_SESSION=10;
+function addDays(key,n){const [y,m,d]=String(key).split("-").map(Number);return dayKey(new Date(y,m-1,d+n))}
+function dayDiff(a,b){const [y1,m1,d1]=String(a).split("-").map(Number),[y2,m2,d2]=String(b).split("-").map(Number);return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/864e5)}
+function mdLabel(key){const p=String(key).split("-").map(Number);return p[1]+"/"+p[2]}
+const srsAll=()=>Object.entries(S.srs||{}).filter(([id,m])=>m&&typeof m==="object"&&typeof m.due==="string");
+function srsDueList(){const t=dayKey();return srsAll().filter(([id,m])=>m.due<=t).map(([id,m])=>Object.assign({id},m)).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)}
+function srsStats(){const t=dayKey(),tm=addDays(t,1),all=srsAll();let due=0,tom=0,next=null;
+ for(const [id,m] of all){if(m.due<=t)due++;else{if(m.due===tm)tom++;if(!next||m.due<next)next=m.due}}
+ return {total:all.length,due,tom,next}}
+function srsRec(id,info){let m=S.srs[id];if(!m||typeof m!=="object"){m=S.srs[id]=Object.assign({step:0,ok:0,ng:0},info||{})}else if(info){for(const k of ["kind","u","inf","p"])if(info[k]!=null&&m[k]==null)m[k]=info[k]}
+ m.step=clamp(m.step|0,0,SRS_DAYS.length-1);m.ok=m.ok|0;m.ng=m.ng|0;return m}
+/* 答對：retry＝這一關稍早答錯過（關尾重考答對）→ 回到第 1 階、明天再複習 */
+function srsOk(id,info,retry){if(!id)return null;const t=dayKey(),had=!!(S.srs[id]&&typeof S.srs[id]==="object"),m=srsRec(id,info);
+ if(retry){m.step=0;m.due=addDays(t,1)}
+ else if(!had){m.step=0;m.due=addDays(t,1)}
+ else if(m.last===t&&m.due>t&&G&&G.mode!=="srs"){/* 今天已複習過、還沒到期：同一天不連跳好幾階 */}
+ else if(m.due<=t||(G&&G.mode==="srs")){m.step=Math.min(SRS_DAYS.length-1,(m.step|0)+1);m.due=addDays(t,SRS_DAYS[m.step])}
+ m.ok=(m.ok|0)+1;m.last=t;save();return m}
+function srsNg(id,info){if(!id)return null;const t=dayKey(),m=srsRec(id,info);m.step=0;m.due=addDays(t,1);m.ng=(m.ng|0)+1;m.last=t;save();return m}
+function srsNextText(id){const m=S.srs[id];if(!m||!m.due)return "";const n=dayDiff(dayKey(),m.due);
+ if(n<=0)return "🧠 今天還要再複習一次";
+ if(n===1)return "🧠 明天（1 天後）再複習";
+ return "🧠 下次複習："+n+" 天後（"+mdLabel(m.due)+"）"}
+
 /* ---------- 徽章 ---------- */
 const BADGES=[
  {id:"first",ic:"💌",name:"初入西語社",d:"完成第一關"},
@@ -182,6 +207,12 @@ function renderHome(){
  const f=F(),app=$("#app"); if(app) app.className="club";
  const mist=mistList(null).length;
  const lg=league();
+ const ss=srsStats();
+ let srsMain,srsSub;
+ if(!ss.total){srsMain="目前沒有排程題目";srsSub="先玩任一關就會開始幫你排記憶曲線"}
+ else if(ss.due){srsMain="今日到期 "+ss.due+" 題";srsSub="1→3→7→14→30 天｜已排程 "+ss.total+" 題・明天到期 "+ss.tom+" 題"}
+ else{srsMain="目前沒有到期題目";srsSub=ss.next===addDays(dayKey(),1)?"下次複習：明天（"+ss.tom+" 題）":"下次複習："+mdLabel(ss.next)+"（"+srsAll().filter(([id,m])=>m.due===ss.next).length+" 題）"}
+ const srsCard='<button type="button" class="qc srs'+(ss.due?" due":"")+'" id="srsBtn"><span class="qi">🧠</span><span class="qt"><b>記憶曲線複習｜<span class="dueN">'+esc(srsMain)+'</span></b><span class="qs">'+esc(srsSub)+'</span></span><span class="tag">'+ss.due+'</span></button>';
  let path='<div class="sect"><div style="font-size:30px">💌</div><div><h2>'+esc(f.label)+'</h2><p>六西語社關卡・由上往下闖・'+esc(unitDesc(f))+'</p></div></div><div class="path">';
  let cur=-1;for(const s of STAGES){if(cur<0&&stageAvail(s.i,f)&&!((S.stages[f.id+":"+s.i]||0)>0))cur=s.i}
  STAGES.forEach((s,k)=>{
@@ -204,6 +235,7 @@ function renderHome(){
   +'<button type="button" class="st snd" id="mute" aria-label="音效開關">'+(S.mute?"🔇":"🔊")+'</button></div></div></header>'
   +'<section class="title coach" id="homeCoach">'+portrait("nadia","normal")
   +'<div class="bubble-wrap"><h1>放學後的西語社</h1><div class="vn-name">莉娜</div><div class="bubble">'+esc(L("home"))+'</div></div></section>'
+  +srsCard
   +'<div class="pills" id="pills">'+FILTERS.map(x=>'<button type="button" class="pill'+(x.id===f.id?" on":"")+'" data-f="'+x.id+'">'+esc(x.label)+'</button>').join("")+'</div>'
   +'<div class="mapwrap"><div>'+path+'</div><aside class="side">'
   +'<button type="button" class="qc" id="rescue"><span class="qi">🚑</span><span><b>錯題急救室｜弱點復仇戰</b><span>只練你錯過的題目，答對 2 次就畢業。愛心歸零也不用等 5 小時！</span></span><span class="tag">'+mist+'</span></button>'
@@ -217,6 +249,7 @@ function renderHome(){
  $("#pills").onclick=e=>{const b=e.target.closest(".pill");if(!b)return;unlock();S.filter=b.dataset.f;save();renderHome()};
  app.querySelectorAll(".nb").forEach(b=>b.onclick=()=>{unlock();const i=+b.dataset.stage;if(i===6)bossIntro();else startStage(i)});
  $("#rescue").onclick=()=>{unlock();rescueIntro()};
+ $("#srsBtn").onclick=()=>{unlock();srsIntro()};
  $("#lbBtn").onclick=()=>{$("#lbp").scrollIntoView({behavior:"smooth",block:"center"})};
  $("#hpTop").onclick=()=>{unlock();if(S.hearts<5)rescueIntro();else toast("❤️ 愛心滿滿！學長暫時找不到理由按你家電鈴")};
 
@@ -275,6 +308,22 @@ function qFromMist(m,f){
  if(m.kind==="cloze"){const it=D.quiz.find(x=>qid(x)===m.id);return it&&qCloze({us:[0,1,2,3,4,5,6,7]},it)}
  return null}
 function mistInfo(q){const o={kind:q.kind==="match"?"vocab":q.kind,u:q.u};if(q.kind==="verb"){const p=q.id.split("|");o.inf=p[1];o.p=p[2]}return o}
+/* 由 SRS 紀錄重建題目：組句題用字磚重出，其餘沿用錯題重建方式 */
+function qFromSrs(m,f){
+ if(m.kind==="bank"){const it=D.sen.find(x=>sid(x)===m.id);const q=it&&qBank({us:[0,1,2,3,4,5,6,7]},it);if(q)return q}
+ return qFromMist(m,f)}
+function matchInfo(it){const o={kind:String(it.id||"").startsWith("s|")?"listen":"vocab",u:it.u};return o}
+
+/* ---------- 當關答錯 → 關尾重考 ---------- */
+const canRequeue=()=>!!G&&!G.boss&&(G.mode==="srs"||(G.mode==="stage"&&[1,2,3,5].includes(G.stage)));
+function freshQ(q){const c=Object.assign({},q,{requeue:true,tries:(q.tries||0)+1});
+ if(c.t==="choice"&&Array.isArray(c.opts))c.opts=shuffle(c.opts);
+ if(c.t==="bank"&&Array.isArray(c.tiles))c.tiles=shuffle(c.tiles);
+ if(c.verb)c.verb=Object.assign({},c.verb);
+ return c}
+function requeueWrong(q){if(!canRequeue()||!q||q.t==="match")return false;
+ if((q.tries||0)>=6)return false;   // 安全上限：同一題最多重考 6 次，避免無限循環
+ G.queue.push(freshQ(q));G.requeued=(G.requeued||0)+1;return true}
 
 /* ---------- 關卡流程 ---------- */
 let G=null;
@@ -289,10 +338,12 @@ function buildQueue(stage,f){
  return Q}
 function startStage(stage,mode){
  const f=F();
- G={stage,mode:mode||"stage",f,queue:[],qi:0,combo:0,best:0,wrong:0,right:0,xp:0,t0:Date.now(),answered:false,rounds:1,turtleUsed:false,heartsLost:0,rescueOk:0,boss:null,mistGrad:0};
+ G={stage,mode:mode||"stage",f,queue:[],qi:0,combo:0,best:0,wrong:0,right:0,xp:0,t0:Date.now(),answered:false,rounds:1,turtleUsed:false,heartsLost:0,rescueOk:0,boss:null,mistGrad:0,requeued:0,retryOk:0,srsSeen:new Set()};
  if(mode==="rescue"){const ms=shuffle(mistList(null));for(const m of ms){const q=qFromMist(m,f);if(q)G.queue.push(q);if(G.queue.length>=8)break}
   if(G.queue.length<3){ // 錯題不夠就補一般題目
    for(let i=0;i<20&&G.queue.length<5;i++){const q=Math.random()<.5?qVocab(f):qListen(f);if(q&&!G.queue.some(x=>x.id===q.id))G.queue.push(q)}}}
+ else if(mode==="srs"){for(const m of srsDueList()){const q=qFromSrs(m,f);if(q&&!G.queue.some(x=>x.id===q.id))G.queue.push(q);if(G.queue.length>=SRS_SESSION)break}
+  if(!G.queue.length){G=null;toast("今天沒有到期的複習題目");renderHome();return}}
  else G.queue=buildQueue(stage,f);
  if(!G.queue.length){toast("這個範圍沒有可以出的題目，換個單元試試");return}
  newBadges=[];
@@ -322,7 +373,7 @@ let timers=[];const clearTimers=()=>{timers.forEach(t=>clearInterval(t));timers=
 
 function updateBar(){
  if(!G)return;const pb=$("#pbar");if(!pb)return;
- let frac=G.qi/Math.max(1,G.queue.length);if(G.boss)frac=1-G.boss.hp/G.boss.max;
+ let frac=clamp(G.qi/Math.max(1,G.queue.length),0,1);if(G.boss)frac=1-G.boss.hp/G.boss.max;
  pb.querySelector("i").style.width=Math.round(frac*100)+"%";
  pb.className="pbar"+(G.combo>=8?" c8":G.combo>=5?" c5":G.combo>=3?" c3":"");
  $("#hpP").innerHTML=G.boss?'<span class="timer" id="btimer">⏱ '+G.boss.left+'</span>':heartsHTML();
@@ -330,6 +381,8 @@ function updateBar(){
 }
 function coachLine(q){
  if(G.mode==="rescue")return L("rescue");
+ if(G.mode==="srs"&&G.qi===0)return "記憶曲線複習：今天到期的題目來了，答對就排到更後面的日子。";
+ if(q&&q.requeue)return "剛剛那題再來一次，這次把它拿下！";
  if(G.boss)return G.qi===0?L("bossIntro"):null;
  if(G.qi===0)return {1:L("start"),2:L("listen"),3:L("wordbank"),4:L("match"),5:L("verb")}[G.stage]||L("start");
  return null}
@@ -342,6 +395,7 @@ function renderQ(){
  const q=G.queue[G.qi];if(!q){return finishStage(true)}
  const body=$("#pbody");const line=coachLine(q);
  let h=coachHTML(line,G.boss?"angry":"normal",G.boss?"ryu":whoFor("start"))+'<div class="question">';
+ if(q.requeue)h+='<div class="rq" id="rqBadge">🔁 剛剛答錯・再挑戰一次</div>';
  const foot=$("#pfoot");foot.classList.remove("hide");
  if(G.boss)h+=bossHTML();
  if(q.t==="choice"){
@@ -396,21 +450,24 @@ function checkAnswer(){
  else return;
  G.answered=true;judge(ok,q,given);
 }
-function skipQ(){const q=G.queue[G.qi];G.answered=true;G.combo=0;G.wrong++;if(q.id)mistAdd(q.id,mistInfo(q));
+function skipQ(){const q=G.queue[G.qi];G.answered=true;G.combo=0;G.wrong++;if(q.id){mistAdd(q.id,mistInfo(q));srsNg(q.id,mistInfo(q))}
  if(q.t==="match"){matchEnd(false);return}
+ q.rqAdded=requeueWrong(q);
  showDrawer(false,q,"（跳過）",true)}
-function loseHeart(){if(G.boss||G.mode==="rescue")return;S.hearts=Math.max(0,S.hearts-1);G.heartsLost++;save()}
+function loseHeart(){if(G.boss||G.mode==="rescue"||G.mode==="srs")return;S.hearts=Math.max(0,S.hearts-1);G.heartsLost++;save()}
 function judge(ok,q,given){
- if(ok){G.right++;G.combo++;G.best=Math.max(G.best,G.combo);const xp=(G.boss?15:10)+(G.combo>=5?5:G.combo>=3?2:0);G.xp+=xp;S.xp+=xp;G.lastXp=xp;
+ if(ok){G.right++;G.combo++;G.best=Math.max(G.best,G.combo);const xp=q.requeue?5:(G.boss?15:10)+(G.combo>=5?5:G.combo>=3?2:0);G.xp+=xp;S.xp+=xp;G.lastXp=xp;
+  if(q.requeue)G.retryOk=(G.retryOk||0)+1;
+  if(q.id)srsOk(q.id,mistInfo(q),!!q.requeue);
   if(G.combo>=8)badge("combo");
   if(G.mode==="rescue"||q.id&&S.mist[q.id]){if(q.id&&mistOk(q.id))G.mistGrad++}
   if(G.mode==="rescue")G.rescueOk++;
   if(G.boss)bossHit(true);
   if(G.combo>=3)SFX.combo(G.combo);else SFX.ding();
   if(q.say)say(q.say);
- } else {G.wrong++;G.combo=0;loseHeart();if(q.id)mistAdd(q.id,mistInfo(q));if(G.boss)bossHit(false);SFX.miss();if(q.say)say(q.say)}
+ } else {G.wrong++;G.combo=0;loseHeart();if(q.id){mistAdd(q.id,mistInfo(q));srsNg(q.id,mistInfo(q))}q.rqAdded=requeueWrong(q);if(G.boss)bossHit(false);SFX.miss();if(q.say)say(q.say)}
  save();updateBar();
- if(!G.boss&&G.mode!=="rescue"&&S.hearts<=0){G.pendingFail=true}
+ if(!G.boss&&G.mode!=="rescue"&&G.mode!=="srs"&&S.hearts<=0){G.pendingFail=true}
  let line=null,exp="normal";
  if(ok){if(G.boss){exp=G.boss.hp<=G.boss.max*.3?"panicked":"angry";line=G.boss.hp<=G.boss.max*.3?L("bossLow"):L("bossHit")}
   else if(G.combo>=8){line=L("combo8");exp="sunglasses"}else if(G.combo>=5){line=L("combo5");exp="sunglasses"}else if(G.combo>=3){line=L("combo3");exp="hype"}else{exp="hype"}}
@@ -425,6 +482,8 @@ function showDrawer(ok,q,given,skipped){
  if(!ok){ans='<div class="ans-t">正確答案：<b>'+esc(q.show||q.ans)+'</b>'+(q.zh&&q.zh!==q.show?'<br>'+esc(q.zh):"")+(q.verb&&q.verb.mean?'<br>'+esc(q.verb.p)+' ＋ '+esc(q.verb.inf)+'（'+esc(q.verb.mean)+'）→ '+esc(q.ans):"")+'</div>'}
  else ans='<div class="ans-t"><b>'+esc(q.show||q.ans)+'</b>'+(q.zh&&q.kind!=="vocab"?'　'+esc(q.zh):"")+'</div>';
  d.innerHTML='<div class="in"><div class="hd"><span>'+title+'</span>'+(ok?'<span class="xp">+'+(G.lastXp||10)+' XP</span>':"")+'</div>'+ans
+  +(q.rqAdded?'<div class="rq-note">🔁 這題會在最後再出現一次</div>':"")
+  +(q.id&&S.srs[q.id]&&(G.mode==="srs"||q.requeue||!ok)?'<div class="srs-next" id="srsNext">'+esc(srsNextText(q.id))+'</div>':"")
   +'<div class="row">'+(q.say?'<button type="button" class="d3 rep" id="dRep">🔊 '+(ok?"再聽一次":"聽正確發音")+'</button>':"")+'<button type="button" class="d3 cont" id="dCont">繼續</button></div></div>';
  const r=$("#dRep");if(r)r.onclick=()=>{unlock();say(q.say)};
  $("#dCont").onclick=()=>{unlock();nextQ()};
@@ -436,7 +495,7 @@ function nextQ(){
  if(!G)return;stopSay();$("#drawer").className="drawer";
  if(G.pendingFail){G.pendingFail=false;return outOfHearts()}
  if(G.boss){ if(G.boss.hp<=0)return bossEnd(true); if(G.boss.php<=0)return bossEnd(false); if(G.boss.left<=0)return bossEnd(G.boss.hp<=G.boss.max*.5); G.qi++; G.queue[G.qi]=bossQuestion(); return renderQ()}
- if(!G.boss&&G.mode!=="rescue"&&S.hearts<=0)return outOfHearts();
+ if(!G.boss&&G.mode!=="rescue"&&G.mode!=="srs"&&S.hearts<=0)return outOfHearts();
  G.qi++;
  if(G.mode==="rescue"&&G.rescueOk>=3&&S.hearts<5){S.hearts=5;save();toast("❤️ 滿血復活！急救室 3 題搞定，五小時懲罰？我們不玩那套")}
  if(G.qi>=G.queue.length&&G.mode==="rescue"&&G.rounds<3){const ms=shuffle(mistList(null));const add=[];for(const m of ms){const q=qFromMist(m,G.f);if(q)add.push(q)}
@@ -471,13 +530,13 @@ function tapMatch(b){
  if(M.sel.b===b){b.classList.remove("sel");M.sel=null;return}
  if(M.sel.s===s){M.sel.b.classList.remove("sel");M.sel={s,i,b};b.classList.add("sel");SFX.tick();return}
  const a=M.sel;M.sel=null;a.b.classList.remove("sel");
- if(a.i===i){M.combo++;M.left--;[a.b,b].forEach(x=>{x.classList.add("ok")});SFX.match();$("#mc").textContent="連擊 "+M.combo;
+ if(a.i===i){M.combo++;M.left--;const mit=M.q.items[i];if(mit&&mit.id)srsOk(mit.id,matchInfo(mit),false);[a.b,b].forEach(x=>{x.classList.add("ok")});SFX.match();$("#mc").textContent="連擊 "+M.combo;
   if(M.combo>=3)coachSay(M.combo>=5?L("combo5"):L("combo3"),M.combo>=5?"sunglasses":"hype");
   setTimeout(()=>{[a.b,b].forEach(x=>{x.classList.remove("ok");x.classList.add("gone")})},420);
   if(s==="r")say(M.q.items[i].say);
   if(M.left===0){G.answered=true;clearInterval(M.timer);setTimeout(()=>matchEnd(true),500)}
  } else {M.miss++;M.combo=0;M.lock=true;[a.b,b].forEach(x=>x.classList.add("bad"));SFX.miss();$("#mc").textContent="連擊 0";coachSay(L("wrong"),"angry");
-  const it=M.q.items[a.s==="l"?a.i:i];mistAdd(it.id,{kind:"vocab",u:it.u});
+  const it=M.q.items[a.s==="l"?a.i:i];mistAdd(it.id,{kind:"vocab",u:it.u});if(it.id)srsNg(it.id,matchInfo(it));
   setTimeout(()=>{[a.b,b].forEach(x=>x.classList.remove("bad"));M.lock=false},450)}
 }
 function matchEnd(win,timeout){
@@ -550,31 +609,43 @@ function rescueIntro(){
  $("#mNo").onclick=()=>{unlock();closeModal()};
 }
 
+/* ---------- 記憶曲線複習 ---------- */
+function srsIntro(){
+ const ss=srsStats(),n=Math.min(ss.due,SRS_SESSION);
+ if(!ss.due){toast(!ss.total?"先玩任一關，就會開始幫你排記憶曲線 🧠":ss.next===addDays(dayKey(),1)?"今天沒有到期題目，明天有 "+ss.tom+" 題要複習":"今天沒有到期題目，下次複習："+mdLabel(ss.next));return}
+ modal(portrait("nadia","normal")+'<h2>🧠 記憶曲線複習</h2><p>今天到期 <b>'+ss.due+'</b> 題，這一輪最多複習 '+n+' 題（最早到期的先出）。</p><p>間隔：1 → 3 → 7 → 14 → 30 天。答對排到下一階；答錯或跳過回到 1 天，並在這一輪最後再出現一次。複習不扣愛心。</p><button type="button" class="d3 pri" id="mGo">開始複習</button><button type="button" class="d3" id="mNo">回地圖</button>');
+ $("#mGo").onclick=()=>{unlock();closeModal();startStage(0,"srs")};
+ $("#mNo").onclick=()=>{unlock();closeModal()};
+}
+
 /* ---------- 結算 ---------- */
 function finishStage(){
  if(!G||G.done)return;G.done=true;clearTimers();stopSay();$("#drawer").className="drawer";$("#pfoot").classList.add("hide");
  touchDay();const secs=Math.round((Date.now()-G.t0)/1000);
  const total=G.right+G.wrong,acc=total?Math.round(G.right/total*100):100;
- const rescue=G.mode==="rescue";
+ const rescue=G.mode==="rescue",srs=G.mode==="srs",practice=rescue||srs;
  if(rescue&&G.rescueOk>=3){S.hearts=5}
  let stars=0;
- if(!rescue){stars=G.wrong===0?3:acc>=70?2:1;const k=G.f.id+":"+G.stage;S.stages[k]=Math.max(S.stages[k]||0,stars);S.st.stages++;if(G.wrong===0)S.st.perfect++}
+ if(!practice){stars=G.wrong===0?3:acc>=70?2:1;const k=G.f.id+":"+G.stage;S.stages[k]=Math.max(S.stages[k]||0,stars);S.st.stages++;if(G.wrong===0)S.st.perfect++}
  else S.st.stages++;
- const bonus=(!rescue&&G.wrong===0)?5:0;if(bonus){S.xp+=bonus;G.xp+=bonus}
+ const bonus=(!practice&&G.wrong===0)?5:0;if(bonus){S.xp+=bonus;G.xp+=bonus}
  save();checkBadges();SFX.win();
  const body=$("#pbody");
- body.innerHTML='<div class="result">'+portrait("nadia","celebrate")+'<h2>'+(rescue?"🚑 急救完成！":"🎉 關卡完成！")+'</h2>'
-  +(rescue?"":'<div style="font-size:34px;letter-spacing:4px">'+"⭐".repeat(stars)+'<span style="opacity:.25">'+"⭐".repeat(3-stars)+'</span></div>')
-  +'<div class="bubble" style="max-width:520px">'+esc(rescue?(S.hearts>=5?"❤️ 愛心補滿！西語社要你等 5 小時，這裡只要 3 題。":"🚑 再多答對幾題就能滿血！"):L("clear"))+'</div>'
+ body.innerHTML='<div class="result">'+portrait("nadia","celebrate")+'<h2>'+(srs?"🧠 記憶曲線複習完成！":rescue?"🚑 急救完成！":"🎉 關卡完成！")+'</h2>'
+  +(practice?"":'<div style="font-size:34px;letter-spacing:4px">'+"⭐".repeat(stars)+'<span style="opacity:.25">'+"⭐".repeat(3-stars)+'</span></div>')
+  +'<div class="bubble" style="max-width:520px">'+esc(srs?(()=>{const ss=srsStats();return ss.due?"還有 "+ss.due+" 題到期，可以再複習一輪。":ss.total?"今天到期的都複習完了！"+(ss.tom?"明天有 "+ss.tom+" 題要複習。":""):"繼續加油！"})():rescue?(S.hearts>=5?"❤️ 愛心補滿！西語社要你等 5 小時，這裡只要 3 題。":"🚑 再多答對幾題就能滿血！"):L("clear"))+'</div>'
   +'<div class="rstats"><div class="rs a"><div class="h">XP</div><div class="v">+'+G.xp+'</div></div><div class="rs b"><div class="h">正確率</div><div class="v">'+acc+'%</div></div><div class="rs c"><div class="h">時間</div><div class="v">'+secs+' 秒</div></div></div>'
   +(G.mistGrad?'<div class="newbd"><span>🚑 '+G.mistGrad+' 個錯題畢業了！</span></div>':"")
+  +(G.retryOk?'<div class="newbd"><span>🔁 關尾重考答對 '+G.retryOk+' 題（明天會再排回來）</span></div>':"")
   +(bonus?'<div class="newbd"><span>💯 零失誤獎勵 +5 XP</span></div>':"")
   +badgeHTML()
   +'<div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:8px"><button type="button" class="d3 pri" id="rHome">繼續</button>'
-  +(rescue?"":'<button type="button" class="d3" id="rAgain">再打一次這一關</button>')+'</div></div>';
+  +(srs&&srsStats().due?'<button type="button" class="d3 blue" id="rSrs">🧠 繼續複習到期題目</button>':"")
+  +(practice?"":'<button type="button" class="d3" id="rAgain">再打一次這一關</button>')+'</div></div>';
  const st=G.stage;
  $("#rHome").onclick=()=>{unlock();closePlay();checkOvertake()};
  const a=$("#rAgain");if(a)a.onclick=()=>{unlock();closePlay();startStage(st)};
+ const rs=$("#rSrs");if(rs)rs.onclick=()=>{unlock();closePlay();startStage(0,"srs")};
 }
 
 /* ---------- 鍵盤 ---------- */

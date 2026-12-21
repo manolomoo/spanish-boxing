@@ -1,4 +1,4 @@
-/* 放學後的西語社 v14 */
+/* 放學後的西語社 v15 */
 :root{--bg:#f6f7fb;--fg:#1b1d24;--mu:#6b7080;--cd:#fff;--ln:#e3e5ec;--ac:#2f6fed;
 --g:#c45b8a;--gd:#a34d72;--gl:#ffe0ec;--b:#1cb0f6;--bd:#1899d6;--bl:#ddf4ff;--r:#ff4b4b;--rd:#ea2b2b;--rl:#ffdfe0;
 --y:#ffc800;--yd:#e5a800;--o:#ff9600;--p:#ce82ff;--line:#e5e5e5;--tile:#fff;--shadow:#e5e5e5}
@@ -313,3 +313,25 @@ body,.play{background:linear-gradient(150deg,#e9dcff66,transparent 45%,#ffced955
   .st{font-size:12px}
   .pills{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 }
+
+/* v15：記憶曲線複習卡＋關尾重考標記 */
+.qc.srs{margin:10px 0 2px;background:linear-gradient(135deg,#f3eefe,#fff7fb);border-color:#d9c8ea}
+.qc.srs.due{border-color:#9b7fd4;box-shadow:0 0 0 2px #e6dbf8}
+.qc.srs .qt{min-width:0;flex:1}
+.qc.srs b{color:#5b3d86}
+.qc.srs .qs{display:block}
+.qc.srs .tag{color:#7b3fe4}
+.qc.srs .qi{font-size:32px}
+.rq{display:inline-block;background:#fff3d6;color:#8a5a00;border:2px solid #f0c35a;border-radius:999px;font-weight:900;font-size:13px;padding:2px 10px;margin:2px 0 6px;max-width:100%}
+.rq-note,.srs-next{font-weight:800;font-size:14px;line-height:1.35}
+.srs-next{opacity:.95}
+@media(max-width:480px),(max-height:620px){
+ .qc.srs{padding:8px 10px;gap:8px;border-radius:14px}
+ .qc.srs .qi{font-size:26px}
+ .qc.srs b{font-size:15px}
+ .qc.srs .qs,.qc.srs span.qs{font-size:12px}
+ .rq{font-size:12px;padding:1px 8px}
+ .rq-note,.srs-next{font-size:13px}
+}
+@media(max-height:400px){.qc.srs{margin:4px 0 0;padding:5px 10px}.qc.srs .qi{font-size:22px}}
+@media(prefers-color-scheme:dark){.qc.srs{background:linear-gradient(135deg,#2a2440,#2b2333);border-color:#4b3f66}.qc.srs b{color:#d9c8ff}.rq{background:#3d3320;color:#ffd98a;border-color:#8a6a2a}}
