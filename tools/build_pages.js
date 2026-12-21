@@ -29,12 +29,25 @@ a.card:active{transform:scale(.98)}.t{display:flex;justify-content:space-between
 @media (min-width:768px){.w{max-width:760px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#list .card{margin-bottom:0}}
 @media (min-width:1024px){.w{max-width:1000px}h1{font-size:32px}}
 @media (min-width:1280px){.w{max-width:1200px}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><div id="rpgc"></div><div id="list"></div></div>
+.vn-ban{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:0;overflow:hidden;border-radius:16px;text-decoration:none;color:#493363;background:linear-gradient(120deg,#ffe1eb,#eee8ff);border:3px double #976e99;box-shadow:0 3px 0 #c9a}
+.vn-ban:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a}
+.vn-ban img{width:86px;height:104px;object-fit:cover;object-position:top;flex:0 0 auto;display:block}
+.vn-ban .tx{display:flex;flex-direction:column;gap:5px;padding:10px 0;min-width:0}
+.vn-ban .tx b{font-size:clamp(17px,4.8vw,22px);white-space:nowrap;font-family:Georgia,"Noto Serif TC",serif}
+.vn-ban .tx small{font-size:13px;opacity:.9;line-height:1.4}
+.vn-ban strong{font-size:14px;color:#924568;letter-spacing:.12em}
+.vn-ban .go{margin-top:0;margin-left:auto;margin-right:12px;font-size:20px;background:#ffffff66;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex:0 0 40px}
+@media(max-width:420px){.vn-ban{gap:9px}.vn-ban img{width:74px;height:auto;align-self:stretch;object-position:center}.vn-ban .go{display:none}.vn-ban .tx{padding-right:9px}}
+.vn-ban .tx em{display:block;font-style:normal;font-size:14px;font-weight:800;color:#713c72;margin-top:2px}
+.vn-ban .tx b{white-space:nowrap}
+.vn-ban img{width:72px;height:72px;border-radius:16px;object-fit:cover;object-position:center}
+.vn-nav{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:8px;background:#ffe3f1;color:#713c72;text-decoration:none;font-weight:700;font-size:14px;margin-left:8px}
+</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a class="vn-ban" href="vn.html"><img src="vn-img/nadia-normal.jpg" alt="莉娜"><span class="tx"><b>放學後的西語社</b><strong>同級生闖關</strong><small>色系 RPG｜莉娜・健太・小雪・龍一陪你闖關</small></span><span class="go">▶</span></a><div id="rpgc"></div><div id="list"></div></div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script>RW.home(document.getElementById("list"));RPG.home(document.getElementById("rpgc"))</script></body></html>
 `;
 const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.name}・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"></head><body${u.extra?` class="u${u.n}"`:""}><div class="w">
 <header class="wk">
-<div class="wk-top"><a class="nav" href="index.html">← 西班牙文首頁</a>
+<div class="wk-top"><a class="nav" href="index.html">← 西班牙文首頁</a><a class="nav vn-nav" href="vn.html#f=u${u.n}">💌 西語社</a>
 <h1>單元 ${u.n}<span class="wk-date">${u.name}</span></h1></div>
 <nav class="jump" id="jump" aria-label="本單元內容">
 <div class="jump-bar">

@@ -114,3 +114,7 @@ body .rp-mini{position:absolute}
 @media (min-width:1440px){
 body:has(.rp-mini) .w{max-width:min(1200px,calc(100vw - 400px))}
 }
+
+/* v14 西語社入口 */
+.vn-nav{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;background:#ffe3f1;color:#713c72;text-decoration:none;font-weight:700;font-size:14px;margin-left:8px}
+.wk-top{flex-wrap:wrap;gap:6px}
