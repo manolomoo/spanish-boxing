@@ -1,6 +1,6 @@
-/* 放學後的西語社（v15：加上當關答錯關尾重考＋1→3→7→14→30 天記憶曲線複習）：同級生風格視覺小說 × 西語社式闖關複習。題庫 vn-data.js（tools/build_vn_data.js）。
+/* 放學後的西語社（v16：題目頁一頁不用滑——角色列改成精簡單列、空白對話框不再顯示、連擊移進頂列、短選項 2×2；v15：加上當關答錯關尾重考＋1→3→7→14→30 天記憶曲線複習）：同級生風格視覺小說 × 西語社式闖關複習。題庫 vn-data.js（tools/build_vn_data.js）。
    西文發音一律播放站上既有預錄 mp3（UNIT_C←VN_DATA.aud，speech.js TTS.play）。
-   角色：莉娜 Nadia（抱法鬥）、健太、小雪、龍一。進度 localStorage esBoxerVn1。 */
+   角色：莉娜 Nadia（抱法鬥）、美咲、小雪、玲奈（全女角）。進度 localStorage esBoxerVn1。 */
 (function(){
 "use strict";
 const D=window.VN_DATA||{units:[],voc:[],sen:[],verb:[],quiz:[],aud:{}};
@@ -49,21 +49,21 @@ function stopSay(){try{TTS.cancel()}catch(e){}}
 /* ---------- 同級生角色 ---------- */
 const CAST={
  nadia:{name:"莉娜",role:"學姊／教練",img:{normal:"vn-img/nadia-normal.jpg",happy:"vn-img/nadia-happy.jpg",worry:"vn-img/nadia-worry.jpg",celebrate:"vn-img/nadia-happy.jpg",hype:"vn-img/nadia-happy.jpg",angry:"vn-img/nadia-worry.jpg",panicked:"vn-img/nadia-worry.jpg",ko:"vn-img/nadia-worry.jpg",sunglasses:"vn-img/nadia-happy.jpg"}},
- kenta:{name:"健太",role:"競爭同學",img:{normal:"vn-img/kenta-normal.jpg",happy:"vn-img/kenta-normal.jpg",worry:"vn-img/kenta-normal.jpg",celebrate:"vn-img/kenta-normal.jpg",hype:"vn-img/kenta-normal.jpg",angry:"vn-img/kenta-normal.jpg",panicked:"vn-img/kenta-normal.jpg",ko:"vn-img/kenta-normal.jpg",sunglasses:"vn-img/kenta-normal.jpg"}},
+ misaki:{name:"美咲",role:"競爭同學",img:{normal:"vn-img/misaki-normal.jpg",happy:"vn-img/misaki-normal.jpg",worry:"vn-img/misaki-normal.jpg",celebrate:"vn-img/misaki-normal.jpg",hype:"vn-img/misaki-normal.jpg",angry:"vn-img/misaki-normal.jpg",panicked:"vn-img/misaki-normal.jpg",ko:"vn-img/misaki-normal.jpg",sunglasses:"vn-img/misaki-normal.jpg"}},
  yuki:{name:"小雪",role:"溫柔聽者",img:{normal:"vn-img/yuki-normal.jpg",happy:"vn-img/yuki-normal.jpg",worry:"vn-img/yuki-normal.jpg",celebrate:"vn-img/yuki-normal.jpg",hype:"vn-img/yuki-normal.jpg",angry:"vn-img/yuki-normal.jpg",panicked:"vn-img/yuki-normal.jpg",ko:"vn-img/yuki-normal.jpg",sunglasses:"vn-img/yuki-normal.jpg"}},
- ryu:{name:"龍一",role:"魔王學長",img:{normal:"vn-img/ryu-normal.jpg",happy:"vn-img/ryu-normal.jpg",worry:"vn-img/ryu-normal.jpg",celebrate:"vn-img/ryu-normal.jpg",hype:"vn-img/ryu-normal.jpg",angry:"vn-img/ryu-normal.jpg",panicked:"vn-img/ryu-normal.jpg",ko:"vn-img/ryu-normal.jpg",sunglasses:"vn-img/ryu-normal.jpg"}}
+ reina:{name:"玲奈",role:"魔王・學生會長學姊",img:{normal:"vn-img/reina-normal.jpg",happy:"vn-img/reina-normal.jpg",worry:"vn-img/reina-normal.jpg",celebrate:"vn-img/reina-normal.jpg",hype:"vn-img/reina-normal.jpg",angry:"vn-img/reina-normal.jpg",panicked:"vn-img/reina-normal.jpg",ko:"vn-img/reina-normal.jpg",sunglasses:"vn-img/reina-normal.jpg"}}
 };
 function whoFor(kind){
  kind=kind||"home";
  if(/boss|angry|ko|sunglasses/.test(kind)&&kind!=="wrong"&&kind!=="wrong1") {
    if(kind==="angry"||kind==="ko"||kind==="sunglasses"){
-     /* boss-ish expressions default to ryu when in boss mode later; keep nadia for wrong via explicit who */
+     /* boss-ish expressions default to reina when in boss mode later; keep nadia for wrong via explicit who */
    }
  }
- if(/boss/.test(kind)) return "ryu";
+ if(/boss/.test(kind)) return "reina";
  if(kind==="listen"||kind==="turtle") return "yuki";
- if(kind==="wrong"||kind==="wrong1"||kind==="combo5"||kind==="combo8"||kind==="match"||kind==="angry"||kind==="panicked") return (Math.random()<.4?"kenta":"nadia");
- if(kind==="ko"||kind==="sunglasses") return "ryu";
+ if(kind==="wrong"||kind==="wrong1"||kind==="combo5"||kind==="combo8"||kind==="match"||kind==="angry"||kind==="panicked") return (Math.random()<.4?"misaki":"nadia");
+ if(kind==="ko"||kind==="sunglasses") return "reina";
  return "nadia";
 }
 function portrait(who,exp,cls){
@@ -83,8 +83,9 @@ function setPortrait(root,who,exp){
 }
 function speakerHTML(line,who,exp){
  who=who||"nadia"; const c=CAST[who]||CAST.nadia;
- return '<div class="coach" id="coach">'+portrait(who,exp||"normal")
-  +'<div class="bubble-wrap"><div class="vn-name">'+esc(c.name)+'</div><div class="bubble" id="bubble">'+esc(line||"")+'</div></div></div>';
+ const empty=!String(line||"").trim();
+ return '<div class="coach'+(empty?" empty":"")+'" id="coach">'+portrait(who,exp||"normal")
+  +'<div class="bubble-wrap"><div class="vn-name">'+esc(c.name)+'</div><div class="bubble'+(empty?" hide":"")+'" id="bubble">'+esc(line||"")+'</div></div></div>';
 }
 
 /* ---------- 角色台詞（繁體中文） ---------- */
@@ -95,14 +96,14 @@ const LINES={
  combo5:["五連擊！小白都豎起耳朵了。","等等，你是不是開外掛？"],
  combo8:["八連擊！今天社辦要掛你的照片了。","我承認…有點強。"],
  wrong1:["揮空了，沒關係，下一題再來。","哈，被我抓到破綻了。"],
- wrong:["這題先記在錯題本，等等急救室見。","慢慢來，錯了也能學到東西。","又揮空？別讓龍一學長看到。"],
+ wrong:["這題先記在錯題本，等等急救室見。","慢慢來，錯了也能學到東西。","又揮空？別讓玲奈學姊看到。"],
  lowhp:["只剩一顆愛心！穩住。","深呼吸，下一題一定可以。"],
  turtle:["沒關係，慢速聽也一樣帥。","烏龜模式：西文界的慢動作回放。"],
- bossIntro:["敢挑戰我？今天不背完不准離開社辦。","魔王戰開始。我是學長龍一——準備好了嗎？"],
- bossHit:["…有兩下子。","痛！你今天吃飽了是不是？","好拳，但學長不會這麼容易倒。"],
+ bossIntro:["敢挑戰我？今天不背完不准離開社辦。","魔王戰開始。我是學生會長玲奈——準備好了嗎？"],
+ bossHit:["…有兩下子。","痛！你今天吃飽了是不是？","好拳，但學姊不會這麼容易倒。"],
  bossHurt:["哈哈，揮空了吧。","這一題我早就料到了。"],
  bossLow:["等等！我還有下一題可以整你！","別得意太早…"],
- bossWin:["…KO。今天算你厲害，明天繼續來。","學長倒下了！你今天可以驕傲地回家。"],
+ bossWin:["…KO。今天算你厲害，明天繼續來。","會長倒下了！你今天可以驕傲地回家。"],
  bossLose:["倒地讀秒。去急救室打 3 題就滿血，不用等五小時。","沒關係，急救室幫你復活，我們再戰一次。"],
  clear:["過關！小白給你一個飛撲獎勵（想像的）。","漂亮！這一關被你打趴了。","…行吧，這關算你贏。"],
  fail:["愛心用完了！直接送你去急救室，不用等五小時。"],
@@ -160,7 +161,7 @@ const BADGES=[
  {id:"first",ic:"💌",name:"初入西語社",d:"完成第一關"},
  {id:"combo",ic:"🔥",name:"連擊拳王",d:"單關達成 8 連擊"},
  {id:"turtle",ic:"🐢",name:"烏龜之友",d:"用慢速烏龜聽 5 次"},
- {id:"owl",ic:"👹",name:"學長終結者",d:"打敗魔王龍一"},
+ {id:"owl",ic:"👹",name:"會長終結者",d:"打敗魔王玲奈"},
  {id:"clean",ic:"🚑",name:"錯題清道夫",d:"讓 5 個錯題畢業"},
  {id:"perfect",ic:"💯",name:"完美回合",d:"一關零失誤"},
  {id:"streak3",ic:"📅",name:"三日打卡",d:"連續 3 天練習"},
@@ -173,11 +174,11 @@ function checkBadges(){if(S.st.stages>=1)badge("first");if(S.st.turtle>=5)badge(
  for(const f of FILTERS){if([1,2,3,4,5,6].every(i=>(S.stages[f.id+":"+i]||0)>0)){badge("all");break}}}
 
 /* ---------- 排行榜（假想聯賽） ---------- */
-const NPC=[{n:"總是提早到社辦的莉娜",ic:"💌",o:35},{n:"隔壁老王",ic:"🧔",o:18},{n:"佛系拳手",ic:"🧘",o:-12},{n:"背完就忘哥",ic:"🐟",o:-30},{n:"健太（自稱）",ic:"😎",o:60},{n:"珍奶續命妹",ic:"🧋",o:-55},{n:"早八遲到王",ic:"⏰",o:5},{n:"阿嬤的乖孫",ic:"👵",o:-80},{n:"夜市套圈圈冠軍",ic:"🎯",o:90}];
+const NPC=[{n:"總是提早到社辦的莉娜",ic:"💌",o:35},{n:"隔壁阿姨",ic:"👩",o:18},{n:"佛系拳手",ic:"🧘",o:-12},{n:"背完就忘妹",ic:"🐟",o:-30},{n:"美咲（自稱）",ic:"😎",o:60},{n:"珍奶續命妹",ic:"🧋",o:-55},{n:"早八遲到妹",ic:"⏰",o:5},{n:"阿嬤的乖孫",ic:"👵",o:-80},{n:"夜市套圈圈冠軍",ic:"🎯",o:90}];
 const LEAGUES=[{n:"青銅",ic:"🥉",min:0},{n:"白銀",ic:"🥈",min:200},{n:"黃金",ic:"🥇",min:500},{n:"鑽石",ic:"💎",min:1000},{n:"拳王聯賽",ic:"👑",min:2000}];
 function league(){let i=0;LEAGUES.forEach((l,k)=>{if(S.xp>=l.min)i=k});return i}
 /* NPC 的 XP：起始分數固定，之後每得 1 XP 只慢慢增加 0.45，所以使用者練越多就會一個個超越他們 */
-const NPCBASE={"半夜按電鈴的學長":60,"隔壁老王":40,"佛系拳手":25,"背完就忘哥":15,"西文小霸王":120,"珍奶續命妹":5,"早八遲到王":85,"阿嬤的乖孫":0,"夜市套圈圈冠軍":170};
+const NPCBASE={"美咲（自稱）":60,"隔壁阿姨":40,"佛系拳手":25,"背完就忘妹":15,"西文小霸主":120,"珍奶續命妹":5,"早八遲到妹":85,"阿嬤的乖孫":0,"夜市套圈圈冠軍":170};
 function leaderboard(){const rows=NPC.map(p=>({n:p.n,ic:p.ic,xp:Math.max(0,Math.round((NPCBASE[p.n]||0)+S.xp*0.45))}));rows.push({n:"你（挑戰者）",ic:"🥊",xp:S.xp,me:true});rows.sort((a,b)=>b.xp-a.xp||(a.me?-1:1));return rows}
 let lastRank=null;
 function rankNow(){return leaderboard().findIndex(r=>r.me)+1}
@@ -192,9 +193,9 @@ const STAGES=[
  {i:1,ic:"💌",name:"第 1 關：下課後的單字",sub:"單字快選（聽音選意思）・莉娜帶路"},
  {i:2,ic:"🎧",name:"第 2 關：小雪的聽力教室",sub:"聽音辨句・正常速＋慢速"},
  {i:3,ic:"🧩",name:"第 3 關：組句傳紙條",sub:"字磚拼句 Word Bank"},
- {i:4,ic:"⚡",name:"第 4 關：健太的消消樂",sub:"西文 ↔ 中文配對"},
+ {i:4,ic:"⚡",name:"第 4 關：美咲的消消樂",sub:"西文 ↔ 中文配對"},
  {i:5,ic:"🔥",name:"第 5 關：變位閃電考",sub:"動詞變位快打"},
- {i:6,ic:"👹",name:"第 6 關：魔王戰・龍一學長",sub:"60 秒魔王對決"}];
+ {i:6,ic:"👹",name:"第 6 關：魔王戰・玲奈會長",sub:"60 秒魔王對決"}];
 const ZIG=[0,5,6,7,0,1,2];
 function stageAvail(i,f){
  if(i===1)return D.voc.filter(x=>inF(x,f)).length>=4;
@@ -240,7 +241,7 @@ function renderHome(){
   +'<div class="mapwrap"><div>'+path+'</div><aside class="side">'
   +'<button type="button" class="qc" id="rescue"><span class="qi">🚑</span><span><b>錯題急救室｜弱點復仇戰</b><span>只練你錯過的題目，答對 2 次就畢業。愛心歸零也不用等 5 小時！</span></span><span class="tag">'+mist+'</span></button>'
   +'<button type="button" class="qc" id="lbBtn"><span class="qi">🏆</span><span><b>西語社排行榜｜'+LEAGUES[lg].n+'聯賽</b><span>假想對手，但被你超越是真的會通知你</span></span><span class="tag">#'+rankNow()+'</span></button>'
-  +'<div class="panel" id="lbp"><h3>🏆 '+LEAGUES[lg].ic+' '+LEAGUES[lg].n+'聯賽・本週排名</h3><div class="lb-league">'+LEAGUES.map((l,i)=>'<span class="'+(i===lg?"on":"")+'">'+l.ic+'</span>').join("")+'</div>'+rows+'<div class="lb-note">對手是西語社虛構的 NPC（半夜按電鈴的學長、隔壁老王…），分數會跟著你的 XP 浮動。</div></div>'
+  +'<div class="panel" id="lbp"><h3>🏆 '+LEAGUES[lg].ic+' '+LEAGUES[lg].n+'聯賽・本週排名</h3><div class="lb-league">'+LEAGUES.map((l,i)=>'<span class="'+(i===lg?"on":"")+'">'+l.ic+'</span>').join("")+'</div>'+rows+'<div class="lb-note">對手是西語社虛構的 NPC（美咲、隔壁阿姨…），分數會跟著你的 XP 浮動。</div></div>'
   +'<div class="panel"><h3>🎖️ 稱號勳章 '+Object.keys(S.badges).length+' / '+BADGES.length+'</h3><div class="badges">'+nb+'</div></div>'
   +'<div class="panel"><h3>⌨️ 電腦快捷鍵</h3><div class="lb-note">1–4 選答案｜Enter 檢查／繼續｜R 重播發音｜T 慢速烏龜</div></div>'
   +'</aside></div>'
@@ -251,7 +252,7 @@ function renderHome(){
  $("#rescue").onclick=()=>{unlock();rescueIntro()};
  $("#srsBtn").onclick=()=>{unlock();srsIntro()};
  $("#lbBtn").onclick=()=>{$("#lbp").scrollIntoView({behavior:"smooth",block:"center"})};
- $("#hpTop").onclick=()=>{unlock();if(S.hearts<5)rescueIntro();else toast("❤️ 愛心滿滿！學長暫時找不到理由按你家電鈴")};
+ $("#hpTop").onclick=()=>{unlock();if(S.hearts<5)rescueIntro();else toast("❤️ 愛心滿滿！玲奈會長暫時找不到理由按你家電鈴")};
 
  if(lastRank==null)lastRank=rankNow();
 }
@@ -353,7 +354,7 @@ function startStage(stage,mode){
 function openPlay(){
  document.body.classList.add("playing");
  let p=$("#play");if(!p){p=document.createElement("div");p.id="play";p.className="play";document.body.appendChild(p)}
- p.innerHTML='<div class="ph"><button type="button" class="x" id="quit" aria-label="離開">✕</button><div class="pbar" id="pbar"><i></i></div><span class="hp" id="hpP"></span><span class="combo" id="combo"></span></div><div class="pbody" id="pbody"></div>'
+ p.innerHTML='<div class="ph"><button type="button" class="x" id="quit" aria-label="離開">✕</button><div class="pbar" id="pbar"><i></i></div><span class="combo" id="combo" aria-live="polite"></span><span class="hp" id="hpP"></span></div><div class="pbody" id="pbody"></div>'
   +'<div class="pfoot" id="pfoot"><div class="in"><button type="button" class="d3 skip" id="skip">跳過</button><button type="button" class="d3 pri chk" id="chk" disabled>檢查</button></div></div>';
  $("#quit").onclick=()=>{unlock();confirmQuit()};
  $("#skip").onclick=()=>{unlock();if(!G||G.answered)return;skipQ()};
@@ -387,14 +388,16 @@ function coachLine(q){
  if(G.qi===0)return {1:L("start"),2:L("listen"),3:L("wordbank"),4:L("match"),5:L("verb")}[G.stage]||L("start");
  return null}
 function coachHTML(line,exp,who){return speakerHTML(line,who||whoFor(exp||'home'),exp||'normal')}
-function coachSay(line,exp,who){const b=$("#bubble");if(b&&line)b.textContent=line;const w=who||whoFor(exp||"home");setPortrait($("#pbody")||document,w,exp||"normal");const nm=$("#coach .vn-name");if(nm){const c=CAST[w]||CAST.nadia;nm.textContent=c.name}}
+function coachSay(line,exp,who){const b=$("#bubble");if(b&&line){b.textContent=line;b.classList.remove("hide");const c0=$("#coach");if(c0&&c0.closest("#pbody"))c0.classList.remove("empty")}const w=who||whoFor(exp||"home");setPortrait($("#pbody")||document,w,exp||"normal");const nm=$("#coach .vn-name");if(nm){const c=CAST[w]||CAST.nadia;nm.textContent=c.name}}
 
+/* 回饋抽屜固定在底部：把抽屜高度記到 --drw，讓題目區底部留白，捲到底也看得到最後一個選項 */
+function fitDrawer(){const b=$("#pbody"),d=$("#drawer");if(!b)return;b.style.setProperty("--drw",(d&&d.classList.contains("on")?Math.ceil(d.getBoundingClientRect().height):0)+"px");b.scrollTop=0}
 let cur=null;   // 目前題目的作答狀態
 function renderQ(){
  if(!G)return;clearTimers();G.answered=false;cur={sel:null,bank:[],match:null};
  const q=G.queue[G.qi];if(!q){return finishStage(true)}
- const body=$("#pbody");const line=coachLine(q);
- let h=coachHTML(line,G.boss?"angry":"normal",G.boss?"ryu":whoFor("start"))+'<div class="question">';
+ fitDrawer(); const body=$("#pbody");const line=coachLine(q);
+ let h=coachHTML(line,G.boss?"angry":"normal",G.boss?"reina":whoFor("start"))+'<div class="question">';
  if(q.requeue)h+='<div class="rq" id="rqBadge">🔁 剛剛答錯・再挑戰一次</div>';
  const foot=$("#pfoot");foot.classList.remove("hide");
  if(G.boss)h+=bossHTML();
@@ -404,7 +407,8 @@ function renderQ(){
   if(q.promptZh)h+='<div class="prompt"><div class="zh-prompt">'+esc(q.promptZh)+'</div></div>';
   if(q.verb)h+='<div class="vprompt"><div class="pron">'+esc(q.verb.p)+'</div><div class="inf">'+esc(q.verb.inf)+(q.verb.mean?"（"+esc(q.verb.mean)+"）":"")+'</div><div class="mean">這個主詞要用哪一個變化？</div></div>';
   if(q.cloze)h+='<div class="prompt"><div class="es-prompt">'+esc(q.cloze.replace(/_{2,}/g,"＿＿＿"))+'</div></div>';
-  h+='<div class="opts'+(q.opts.length===4&&!q.es?" two":"")+'">'+q.opts.map((o,i)=>'<button type="button" class="d3 opt'+(q.es?" es":"")+'" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+esc(o)+'</span></button>').join("")+'</div>';
+  const grid2=q.opts.length===4&&q.opts.every(o=>String(o).trim().length<=14);   // 4 個短選項 → 2×2，省一半高度
+  h+='<div class="opts'+(grid2?" grid2":"")+(q.opts.length===4&&!q.es?" two":"")+'">'+q.opts.map((o,i)=>'<button type="button" class="d3 opt'+(q.es?" es":"")+'" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+esc(o)+'</span></button>').join("")+'</div>';
  } else if(q.t==="bank"){
   h+='<div class="q-title">'+esc(q.title)+'</div><div class="prompt"><div class="zh-prompt">'+esc(q.zh)+'</div></div>'
    +'<div class="ans" id="ans"></div><div class="bank" id="bank">'+q.tiles.map((w,i)=>'<button type="button" class="tile" data-i="'+i+'">'+esc(w)+'</button>').join("")+'</div>';
@@ -477,7 +481,7 @@ function judge(ok,q,given){
 }
 function showDrawer(ok,q,given,skipped){
  const d=$("#drawer");d.className="drawer on "+(ok?"ok":"bad");
- const title=ok?pick(["✅ 太神啦！","✅ 漂亮的一拳！","✅ 正解！學長點頭了","✅ 答對！這題被你 KO"]):skipped?"⏭️ 跳過了，這題記到錯題本":pick(["❌ 哎呀揮空了！","❌ 差一點！再看一次","❌ 學長搖頭了"]);
+ const title=ok?pick(["✅ 太神啦！","✅ 漂亮的一拳！","✅ 正解！學姊點頭了","✅ 答對！這題被你 KO"]):skipped?"⏭️ 跳過了，這題記到錯題本":pick(["❌ 哎呀揮空了！","❌ 差一點！再看一次","❌ 學姊搖頭了"]);
  let ans="";
  if(!ok){ans='<div class="ans-t">正確答案：<b>'+esc(q.show||q.ans)+'</b>'+(q.zh&&q.zh!==q.show?'<br>'+esc(q.zh):"")+(q.verb&&q.verb.mean?'<br>'+esc(q.verb.p)+' ＋ '+esc(q.verb.inf)+'（'+esc(q.verb.mean)+'）→ '+esc(q.ans):"")+'</div>'}
  else ans='<div class="ans-t"><b>'+esc(q.show||q.ans)+'</b>'+(q.zh&&q.kind!=="vocab"?'　'+esc(q.zh):"")+'</div>';
@@ -488,7 +492,7 @@ function showDrawer(ok,q,given,skipped){
  const r=$("#dRep");if(r)r.onclick=()=>{unlock();say(q.say)};
  $("#dCont").onclick=()=>{unlock();nextQ()};
  $("#pfoot").classList.add("hide");
- d.scrollIntoView({block:"nearest"});
+ fitDrawer();
  setTimeout(()=>{const c=$("#dCont");if(c)c.focus({preventScroll:true})},50);
 }
 function nextQ(){
@@ -505,7 +509,7 @@ function nextQ(){
 }
 function outOfHearts(){
  SFX.lose();
- modal(portrait("ryu","ko")+ '<h2>💔 愛心用完了</h2><p>'+esc(L("fail"))+'</p><button type="button" class="d3 pri" id="mRes">🚑 去錯題急救室（答對 3 題滿血）</button><button type="button" class="d3" id="mHome">回西語社地圖</button>');
+ modal(portrait("reina","ko")+ '<h2>💔 愛心用完了</h2><p>'+esc(L("fail"))+'</p><button type="button" class="d3 pri" id="mRes">🚑 去錯題急救室（答對 3 題滿血）</button><button type="button" class="d3" id="mHome">回西語社地圖</button>');
  $("#mRes").onclick=()=>{unlock();closeModal();closePlay();startStage(0,"rescue")};
  $("#mHome").onclick=()=>{unlock();closePlay()};
 }
@@ -541,21 +545,21 @@ function tapMatch(b){
 }
 function matchEnd(win,timeout){
  const q=M.q;clearInterval(M.timer);
- if(win){const xp=20+(M.miss===0?10:0);G.xp+=xp;S.xp+=xp;G.lastXp=xp;G.right++;S.st.match++;if(M.miss===0)G.combo+=5;G.best=Math.max(G.best,M.combo);if(G.best>=8)badge("combo");SFX.win();coachSay(M.miss===0?"⚡ 全對！消消樂被你清空，學長懷疑你開外掛。":"⚡ 清空！雖然撞到幾次，但還是全部配對成功。","celebrate")}
+ if(win){const xp=20+(M.miss===0?10:0);G.xp+=xp;S.xp+=xp;G.lastXp=xp;G.right++;S.st.match++;if(M.miss===0)G.combo+=5;G.best=Math.max(G.best,M.combo);if(G.best>=8)badge("combo");SFX.win();coachSay(M.miss===0?"⚡ 全對！消消樂被你清空，美咲懷疑你開外掛。":"⚡ 清空！雖然撞到幾次，但還是全部配對成功。","celebrate")}
  else {G.combo=0;loseHeart();SFX.miss();coachSay(timeout?"⏱ 時間到！消消樂的磚塊逃走了，錯題已經記下來。":"⏭️ 跳過消消樂。","panicked")}
  save();updateBar();
  const d=$("#drawer");d.className="drawer on "+(win?"ok":"bad");
  d.innerHTML='<div class="in"><div class="hd"><span>'+(win?"✅ 配對完成！":timeout?"⏱ 時間到！":"⏭️ 跳過了")+'</span>'+(win?'<span class="xp">+'+G.lastXp+' XP</span>':"")+'</div><div class="ans-t">'+q.items.map(x=>esc(x.es)+'＝'+esc(x.zh)).join("<br>")+'</div><div class="row"><button type="button" class="d3 cont" id="dCont">繼續</button></div></div>';
  $("#dCont").onclick=()=>{unlock();nextQ()};
- d.scrollIntoView({block:"nearest"});
+ fitDrawer();
 }
 
 /* ---------- 魔王戰 ---------- */
-function bossHTML(){const b=G.boss;return '<div class="bossbox" id="bossbox"><div class="hpbar"><div class="lab"><span>👹 魔王・龍一</span><span id="bhp">'+b.hp+'/'+b.max+'</span></div><div class="hb"><i id="bhb" style="width:'+(b.hp/b.max*100)+'%"></i></div></div>'
+function bossHTML(){const b=G.boss;return '<div class="bossbox" id="bossbox"><div class="hpbar"><div class="lab"><span>👹 魔王・玲奈</span><span id="bhp">'+b.hp+'/'+b.max+'</span></div><div class="hb"><i id="bhb" style="width:'+(b.hp/b.max*100)+'%"></i></div></div>'
  +'<div class="hpbar me"><div class="lab"><span>🥊 你</span><span id="php">'+b.php+'/'+b.pmax+'</span></div><div class="hb"><i id="phb" style="width:'+(b.php/b.pmax*100)+'%"></i></div></div></div>'}
 function bossIntro(){
  newBadges=[];
- modal(portrait("ryu","angry")+ '<h2>👹 魔王・龍一戰：KO 學長</h2><p>'+esc(L("bossIntro"))+'</p><p>60 秒內把魔王血量打到 0 就贏！答對扣魔王 20 HP，答錯你自己扣 25 HP。題目混合所有關卡類型。</p><button type="button" class="d3 pri" id="mGo">🔔 開戰！</button><button type="button" class="d3" id="mNo">先不要，我還沒暖身</button>');
+ modal(portrait("reina","angry")+ '<h2>👹 魔王・玲奈戰：KO 會長</h2><p>'+esc(L("bossIntro"))+'</p><p>60 秒內把魔王血量打到 0 就贏！答對扣魔王 20 HP，答錯你自己扣 25 HP。題目混合所有關卡類型。</p><button type="button" class="d3 pri" id="mGo">🔔 開戰！</button><button type="button" class="d3" id="mNo">先不要，我還沒暖身</button>');
  $("#mGo").onclick=()=>{unlock();closeModal();startBoss()};
  $("#mNo").onclick=()=>{unlock();closeModal()};
 }
@@ -588,9 +592,9 @@ function bossEnd(win,why){
  S.st.stages++;save();checkBadges();
  if(win)SFX.win();else SFX.lose();if(win)SFX.bell();
  const body=$("#pbody");
- body.innerHTML='<div class="result">'+portrait("nadia","normal")+ '<h2>'+(win?"🏆 KO！魔王倒下了":why==="time"?"⏱ 時間到！魔王還站著":"💀 你被學長 KO 了")+'</h2>'
+ body.innerHTML='<div class="result">'+portrait("nadia","normal")+ '<h2>'+(win?"🏆 KO！魔王倒下了":why==="time"?"⏱ 時間到！魔王還站著":"💀 你被玲奈會長 KO 了")+'</h2>'
   +'<div class="bubble" style="max-width:520px">'+esc(win?L("bossWin"):L("bossLose"))+'</div>'
-  +(win?'<div class="newbd"><span>💀 稱號：學長終結者候補</span></div>':"")
+  +(win?'<div class="newbd"><span>💀 稱號：會長終結者候補</span></div>':"")
   +'<div class="rstats"><div class="rs a"><div class="h">XP</div><div class="v">+'+G.xp+'</div></div><div class="rs b"><div class="h">答對</div><div class="v">'+G.right+'</div></div><div class="rs c"><div class="h">時間</div><div class="v">'+secs+' 秒</div></div></div>'
   +badgeHTML()
   +'<div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:8px">'
