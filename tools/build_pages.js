@@ -29,7 +29,8 @@ a.card:active{transform:scale(.98)}.t{display:flex;justify-content:space-between
 @media (min-width:768px){.w{max-width:760px}#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#list .card{margin-bottom:0}}
 @media (min-width:1024px){.w{max-width:1000px}h1{font-size:32px}}
 @media (min-width:1280px){.w{max-width:1200px}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><div id="rpgc"></div><div id="list"></div></div>
+#salonc{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#14213d,#1b2a4a 75%,#b4232c);border:1px solid #c78a00;border-left:6px solid #d7263d;color:#fff;box-shadow:0 5px 18px #14213d24}#salonc b{color:#ffcf52;font-size:19px}#salonc small{display:block;line-height:1.6;margin-top:6px;font-size:14px}#salonc i{font:32px sans-serif}@media(prefers-color-scheme:dark){#salonc{background:linear-gradient(120deg,#0d172e,#1b2a4a 75%,#891a29);color:#fff;border-color:#f5b301}}
+</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a id="salonc" class="card" href="salon.html"><i>🥊</i><span><b>西語拳王訓練營｜遊戲闖關</b><small>把 8 個單元變成闖關地圖・BOSS 戰・9 款拳館遊戲・連動拳王 XP</small></span></a><div id="rpgc"></div><div id="list"></div></div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script>RW.home(document.getElementById("list"));RPG.home(document.getElementById("rpgc"))</script></body></html>
 `;
 const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.name}・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"></head><body${u.extra?` class="u${u.n}"`:""}><div class="w">
