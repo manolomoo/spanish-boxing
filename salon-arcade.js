@@ -92,7 +92,7 @@ P2.reg({id:"rain",tab:"arcade",ico:"🌧️",cls:"c-rain",name:"單字雨",desc:
   const laneW=()=>sky.clientWidth/lanes;
   function nextWord(){for(let g=0;g<pool.length;g++){const v=pool[qi++%pool.length];if(!drops.some(d=>d.v.zs===v.zs||d.v.w===v.w))return v}return null}
   function spawn(){const free=[...Array(lanes).keys()].filter(l=>!drops.some(d=>d.lane===l&&d.y<90));if(!free.length)return;const v=nextWord();if(!v)return;const lane=free[Math.floor(Math.random()*free.length)];
-   const e=document.createElement("div");e.className="p2-drop";e.textContent=v.w;e.style.width=(laneW()-10)+"px";sky.appendChild(e);const d={v,lane,y:-e.offsetHeight-4,el:e,h:e.offsetHeight};drops.push(d);place(d);fillOpts()}
+   const e=document.createElement("div");e.className="p2-drop";e.textContent=v.w;e.style.width=(laneW()-10)+"px";sky.appendChild(e);const d={v,lane,y:-e.offsetHeight-4,el:e,h:e.offsetHeight};drops.push(d);place(d);fillOpts();c.sayIfIdle&&c.sayIfIdle(v.au)}
   function place(d){d.el.style.transform=`translate3d(${d.lane*laneW()+5}px,${d.y}px,0)`}
   function fillOpts(){const act=drops.slice().sort((a,b)=>b.y-a.y);const need=[...new Set(act.slice(0,4).map(d=>d.v.zs))];const live=new Set(act.map(d=>d.v.zs));
    need.forEach(z=>{if(opts.indexOf(z)>=0)return;let slot=opts.findIndex(o=>o==null||!live.has(o));if(slot<0)slot=opts.findIndex(o=>need.indexOf(o)<0);if(slot>=0)opts[slot]=z});
@@ -135,8 +135,8 @@ P2.reg({id:"blitz",tab:"arcade",ico:"⏱️",cls:"c-blitz",name:"60 秒回合限
   function next(){if(over)return;lock=false;const q=c.makeQ(D,kinds,recent);if(!q){end();return}recent.push(c.key(q.it));if(recent.length>8)recent.shift();const t0=Date.now();let R=null;
    R=P2.renderQ($("bQ"),q,(good)=>{if(over||lock)return;lock=true;n++;
     if(good){ok++;combo++;maxC=Math.max(maxC,combo);let pts=100+Math.min(combo,10)*10;if(combo%5===0){pts+=200;c.toast("🔥 "+combo+" 連擊 +200");c.boxer("big",1100)}else c.boxer("cheer",500);score+=pts;
-     s.award(q.it,true,q.sk,Date.now()-t0);hud();s.after(260,next)}
-    else{combo=0;hud();c.boxer("hit",700);c.wrongQ(q);s.award(q.it,false,q.sk,Date.now()-t0);if(R)R.reveal();s.after(750,next)}})}
+     s.award(q.it,true,q.sk,Date.now()-t0);hud();s.after($("bQ")._tapped?Math.min(2400,600+$("bQ")._tapped.split(/\s+/).length*380):260,next)}
+    else{combo=0;hud();c.boxer("hit",700);c.wrongQ(q);s.award(q.it,false,q.sk,Date.now()-t0);if(R)R.reveal();s.after($("bQ")._tapped?Math.min(2600,800+$("bQ")._tapped.split(/\s+/).length*380):750,next)}})}
   s.onHide=()=>{paused=true};s.on(document,"visibilitychange",()=>{if(!document.hidden){paused=false;lastT=0}});
   function end(){if(over)return;over=true;s.noraf();const accp=n?Math.round(ok/n*100):0;
    c.finish({title:"⏱️ 時間到！",sub:"60 秒內答了 "+n+" 題",score,rec:{score,ok,combo:maxC},spec:{score:"max",ok:"max",combo:"max"},kpi:[["答對",ok+" / "+n],["正確率",accp+"%"],["最高連擊",maxC]]})}
@@ -158,10 +158,11 @@ P2.reg({id:"survival",tab:"arcade",ico:"♾️",cls:"c-surv",name:"無限車輪�
    R=P2.renderQ($("vQ"),q,good=>{n++;const t=tier();
     if(good){ok++;streak++;maxS=Math.max(maxS,streak);score+=10*(1+(n>14?2:n>6?1:0))+Math.min(streak,10);s.award(q.it,true,q.sk,Date.now()-t0);
      if(streak%5===0){c.boxer("big",1500);c.bub("連對 "+streak+"！出拳真準");c.burst($("vQ"),18,["🏆","🥊","💥","🔥"]);}else c.boxer("cheer",600);hud();
-     $("vF").className="p2-fb ok on";$("vF").innerHTML=`<b>💥 正確！</b> ${esc(q.en)}${q.zh?`<small>${esc(q.zh)}</small>`:""}`;s.after(streak%5===0?1300:800,next)}
+     $("vF").className="p2-fb ok on";$("vF").innerHTML=`<b>💥 正確！</b> ${esc(q.en)}${q.zh?`<small>${esc(q.zh)}</small>`:""}`;const w0=streak%5===0?1300:800,tp=$("vQ")._tapped;s.after(tp?Math.max(w0,Math.min(2600,700+tp.split(/\s+/).length*380)):w0,next)}
     else{hp--;streak=0;c.boxer("hit",900);c.wrongQ(q);s.award(q.it,false,q.sk,Date.now()-t0);if(R)R.reveal();hud();
      $("vF").className="p2-fb bad on";$("vF").innerHTML=`<b>正解：</b>${esc(q.kind==="en2zh"||q.kind==="listen_zh"||q.kind==="trans"?q.ans:q.kind==="missing"?q.en:q.ans)}${q.kind!=="order"&&q.en&&q.en!==q.ans?`<small>${esc(q.en)}</small>`:""}${q.zh&&q.zh!==q.ans?`<small>${esc(q.zh)}</small>`:""}${c.audioBar(q.au)}<button type="button" class="sl-btn go" id="vNx">${hp<=0?"看結算 →":"下一題 →"}</button>`;
-     P2.bindSay($("vF"));$("vNx").onclick=()=>{if(hp<=0)end();else next()};try{$("vNx").focus({preventScroll:true})}catch(e){}}})}
+     P2.bindSay($("vF"));if(q.au&&c.hasA(q.au)&&$("vQ")._tapped&&$("vQ")._tapped!==q.au){const tp=$("vQ")._tapped;s.after(Math.min(2600,600+tp.split(/\s+/).length*380),()=>{if($("vNx"))c.autoSay(q.au)})}else if(q.au&&c.hasA(q.au)&&!c.promptAu(q)&&!$("vQ")._tapped)c.autoSay(q.au);
+     $("vNx").onclick=()=>{if(hp<=0)end();else next()};try{$("vNx").focus({preventScroll:true})}catch(e){}}})}
   function end(){c.finish({title:"♾️ 車輪戰結束",sub:"撐過 "+n+" 題，最長連對 "+maxS+" 題",fail:false,score,rec:{score,streak:maxS,n},spec:{score:"max",streak:"max",n:"max"},kpi:[["作答",n],["答對",ok],["最長連對",maxS]]})}
   next()}});
 })();

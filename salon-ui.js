@@ -100,7 +100,7 @@ function save(){if(!run.review)E.saveResume(run)}
 function resumeRun(){const r=E.getResume();if(r)start(r);else route()}
 function revenge(){if(location.hash==="#revenge")route();else location.hash="revenge"}
 function play(){
- stopAudio();document.body.classList.add("sl-playing");scrollTo(0,0);
+ P.util.cancelAuto();stopAudio();document.body.classList.add("sl-playing");scrollTo(0,0);
  const r=run,q=r.questions[r.qIndex];
  main.innerHTML=`<div class="sl-play ${r.boss?"boss":""}"><div class="sl-top"><button class="sl-x" aria-label="返回">‹</button><div class="sl-tt"><small>${r.review?"錯題復仇":"單元 "+r.n}</small><b>${r.boss?"擂台 BOSS":esc(r.stageTitle)}</b></div></div>
  ${r.boss?'<div class="sl-bossban">🏆 冠軍魔王 ・ '+"❤️".repeat(Math.max(0,3-r.miss))+'</div>':""}
@@ -116,7 +116,7 @@ function play(){
   $("feedback").innerHTML=`<div class="p2-fb bad on">💡 ${esc(clue)}${r.tries>=3?detail(q):q.kind==="missing"?audioBar(q.au):""}</div>`;
   P.bindSay($("feedback"));
   $("feedback").scrollIntoView({block:"nearest"});
-  if(r.tries>=2)[...main.querySelectorAll(".sl-opt")].filter(b=>b.textContent!==q.ans).slice(0,r.tries>=3?4:Math.min(2,q.opts.length-2)).forEach(b=>b.disabled=true);
+  if(r.tries>=2&&q.opts)[...main.querySelectorAll(".sl-opt")].filter(b=>b.textContent!==q.ans).slice(0,r.tries>=3?4:Math.min(2,q.opts.length-2)).forEach(b=>b.disabled=true);
   boxerDo("hit");
  }
 }
@@ -125,9 +125,10 @@ function pairs(q){
  box.innerHTML='<b>西中配對 ・ 點選相對應的兩張卡</b><div class="p2-mgrid">'+[[0,1,2],q.right].map((arr,j)=>'<div class="p2-mcol">'+arr.map(i=>`<button class="p2-glove" data-side="${j}" data-id="${i}">${esc(q.pairs[i][j?"zh":"w"])}</button>`).join("")+'</div>').join("")+'</div>';
  let a,left=3;
  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  unlock();if(b.dataset.side==="0")P.util.tapSay(q.pairs[+b.dataset.id].au);
   if(!a||a.dataset.side===b.dataset.side){a?.classList.remove("sel");a=b;b.classList.add("sel");return}
   if(a.dataset.id!==b.dataset.id)return answer(false);
-  P.util.autoSay(q.pairs[b.dataset.id].au);a.disabled=b.disabled=true;a.classList.add("gone");b.classList.add("gone");a=null;
+  a.disabled=b.disabled=true;a.classList.add("gone");b.classList.add("gone");a=null;
   if(!--left)answer(true);
  });
 }
@@ -153,7 +154,11 @@ function answer(ok){
  }
  if(!ok){
   if(++r.tries===3&&!r.review)E.wrongAdd(q);
-  save();play();return;
+  save();
+  const tk=$("task")&&$("task")._tapped;if($("task"))$("task")._tapped=null;
+  if(tk){setTimeout(()=>{if(run===r&&r.questions[r.qIndex]===q&&$("task")&&document.body.classList.contains("sl-playing"))play()},Math.min(2600,700+tk.split(/\s+/).length*380))}
+  else play();
+  return;
  }
  if(r.review)E.wrongResolve(r.keys[r.qIndex],clean);
  if(clean)r.combo++;
@@ -163,6 +168,7 @@ function answer(ok){
  $("task").inert=true;
  $("feedback").innerHTML=`<div class="p2-fb ok on"><b>💥 答對了！ 🔥 ${r.combo} 連擊</b>${detail(q)}<button class="sl-btn go" id="next">${last?"查看成績":"下一題 →"}</button></div>`;
  P.bindSay($("feedback"));$("next").onclick=()=>last?result(r):play();
+ if(q.au&&hasA(q.au)&&!P.util.promptAu(q)&&!$("task")._tapped)P.util.autoSay(q.au);
  $("feedback").scrollIntoView({block:"nearest"});boxerDo(r.combo>1?"combo":"cheer");burst($("feedback"));if(xp)floatXP($("feedback"),"+"+xp+" XP");
 }
 function settle(r){
@@ -186,7 +192,7 @@ function result(r){
 }
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 function route(){
- P.stop();stopAudio();document.body.classList.remove("sl-playing","p2-on");scrollTo(0,0);
+ P.stop();P.util.cancelAuto();stopAudio();document.body.classList.remove("sl-playing","p2-on");scrollTo(0,0);
  const h=location.hash.slice(1)||P.prefTab();
  if(P.handles(h))return P.route(h,main);
  if(h==="revenge"){
@@ -202,6 +208,6 @@ window.SalonUI={route,fx:{boxerHTML,boxerInit,boxerDo,burst,floatXP,toast,audioB
 main=$("slMain");RPG.page();
 $("slRevH").onclick=revenge;
 function mute(){ $("slMute").textContent=E.muted()?"🔕":"🔔";$("slMute").setAttribute("aria-pressed",E.muted()) }
-$("slMute").onclick=()=>{E.setMute(!E.muted());mute();if(E.muted())stopAudio();toast(E.muted()?"已關閉自動播放，可點喇叭重聽":"已開啟自動播放")};mute();
+$("slMute").onclick=()=>{E.setMute(!E.muted());mute();if(E.muted()){P.util.cancelAuto();stopAudio()}toast(E.muted()?"已關閉自動播放，可點喇叭重聽":"已開啟自動播放")};mute();
 addEventListener("hashchange",route);route();
 })();

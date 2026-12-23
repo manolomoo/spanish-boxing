@@ -70,14 +70,14 @@ for(const [id,ico,name,desc,rule,count] of defs)P.reg({
      scene.querySelectorAll(".p2-paddle,.sl-opt").forEach((b,j)=>{if(cards[j]===v)b.classList.add("right");else if(i===j)b.classList.add("wrong")});
      finish(cards[i]===v,bid?100+Math.ceil(left/100):20,i<0?"時間到，本輪未得分":"看看正確的配對");
     }
-    scene.querySelectorAll(".p2-paddle,.sl-opt").forEach((b,i)=>b.onclick=()=>settle(i));
+    scene.querySelectorAll(".p2-paddle,.sl-opt").forEach((b,i)=>b.onclick=()=>{if(bid)c.tapSay(c.auFor(cards[i].w));settle(i)});
     if(bid){
      function tick(){
       const left=end-performance.now();if(left<=0)return settle(-1);
       $(".p2-tbar i").style.width=left/150+"%";$(".p2-tbar span").textContent=Math.ceil(left/1000);s.raf(tick);
      }
      tick();
-    }else c.autoSay(v.au);
+    }else c.autoLater(v.au);
    }else if(pack){
     scene.innerHTML=`<div class="p2-order"><b>✈️ ${round%2?"西班牙":"拉丁美洲"}冠軍賽 ・ 裝入兩件物品</b>${target.map(x=>"<p>"+esc(x.zh)+"</p>"+c.audioBar(x.au)).join("")}</div>
      <div class="p2-case"><div class="p2-lid"></div><div class="p2-in"></div></div><div class="p2-shelf"></div><button class="sl-btn go" id="check">檢查行李</button>`;
@@ -110,7 +110,7 @@ for(const [id,ico,name,desc,rule,count] of defs)P.reg({
       });
      }
     }
-    draw();$("#check").onclick=()=>finish(packed.size===2&&target.every(x=>packed.has(x)),100,"請對照清單，只裝入指定的兩件物品。");
+    draw();c.autoLater(target[0].au);$("#check").onclick=()=>finish(packed.size===2&&target.every(x=>packed.has(x)),100,"請對照清單，只裝入指定的兩件物品。");
    }else{
     const qty=1+Math.floor(Math.random()*4);
     const sizes=["S","M","L","XL"],size=shuf(sizes)[0];
@@ -127,10 +127,11 @@ for(const [id,ico,name,desc,rule,count] of defs)P.reg({
     }
     for(const sel of [".p2-thing",".p2-swb",".p2-pill"])scene.querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>{
      scene.querySelectorAll(sel).forEach(x=>x.classList.toggle("on",x===b));
-     if(sel===".p2-thing")item=cards[i];else if(sel===".p2-pill")selectedSize=sizes[i];else color=i;update();
+     if(sel===".p2-thing"){item=cards[i];c.tapSay(cards[i].au)}else if(sel===".p2-pill")selectedSize=sizes[i];else color=i;update();
     });
     $("#minus").onclick=()=>{num--;update()};$("#plus").onclick=()=>{num++;update()};update();
     $("#bag").onclick=()=>{$(".p2-bag").textContent="🎒 "+item.w+" "+(colors[color]?.[1]||"")+" "+selectedSize+" × "+num;$("#checkout").disabled=false;};
+    c.autoLater(v.au);
     $("#checkout").onclick=()=>finish(item===v&&color===v.color&&selectedSize===size&&num===qty,100,item!==v?"裝備不符，請留意冠詞和名詞。":color!==v.color?"看看名詞後面的顏色詞。":selectedSize!==size?"請選擇尺寸 "+size+"。":"清單需要 "+qty+" 份。");
    }
    P.bindSay(scene);scrollTo(0,0);

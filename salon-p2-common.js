@@ -9,9 +9,43 @@ const RM=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)"
 const FX=()=>(window.SalonUI&&SalonUI.fx)||{};
 const words=s=>String(s||"").split(/\s+/).filter(Boolean);
 function unlock(){try{window.TTS&&TTS.unlock()}catch(e){}}
-function say(k,r){if(!hasA(k))return Promise.resolve(null);unlock();try{return TTS.play(k,r||1)}catch(e){return Promise.resolve(null)}}
-function autoSay(k){if(!E.muted())return say(k)}
+function say(k,r){if(!hasA(k))return Promise.resolve(null);unlock();BUSY_UNTIL=Date.now()+Math.max(.8,String(k).trim().split(/\s+/).length/(2.5*(r||1))+.3)*1000+150;try{return TTS.play(k,r||1)}catch(e){return Promise.resolve(null)}}
+function autoSay(k){cancelAuto();if(!E.muted())return say(k)}
+function sayIfIdle(k){if(!k||!hasA(k)||E.muted()||Date.now()<BUSY_UNTIL)return;say(k)}
 function stopAudio(){try{window.TTS&&TTS.cancel()}catch(e){}}
+/* ===== v19：遊戲自動唸（一律用原本預錄真人 mp3；只播 UNIT_C 裡有的文字）=====
+   auFor(text,q)：選項／字卡上的西文 → 有預錄音檔的文字。本身有音檔就用本身；
+   克漏字的冠詞／動詞變化沒有單獨錄音 → 用「填入該選項後的完整句子」的錄音（若有錄）；
+   動詞變化題的選項 → 該變化的「主詞＋動詞」錄音。找不到就不播（不會出現找不到音檔的警告）。 */
+let NIDX=null;
+const nrm=s=>String(s==null?"":s).toLowerCase().replace(/[.,!?¿¡;:«»"()]/g,"").replace(/\s+/g," ").trim();
+function nidx(){if(NIDX)return NIDX;NIDX={};const C=window.UNIT_C||{};Object.keys(C).forEach(k=>{const n=nrm(k);if(n&&!NIDX[n])NIDX[n]=k});return NIDX}
+const findA=t=>{const n=nrm(t);return n&&nidx()[n]||null};
+let FORMS=null;
+function forms(){if(FORMS)return FORMS;FORMS={};try{(SALON_DATA.verb||[]).forEach(v=>(v.forms||[]).forEach(f=>{if(hasA(f.say))FORMS[nrm(f.f)]=f.say}))}catch(e){}return FORMS}
+function auFor(text,q){
+ if(text==null)return null;const t=String(text).trim();if(!t)return null;
+ if(hasA(t))return t;let k=findA(t);if(k)return k;
+ if(q&&q.kind==="cloze"&&q.it&&q.it.q){
+  k=findA(String(q.it.q).replace("___",t));if(k)return k;
+  if(q.it.show&&q.it.a){const i=String(q.it.show).toLowerCase().indexOf(String(q.it.a).toLowerCase());if(i>=0){k=findA(q.it.show.slice(0,i)+t+q.it.show.slice(i+String(q.it.a).length));if(k)return k}}
+  return null;
+ }
+ if(q&&q.kind==="grammar"){k=forms()[nrm(t)];if(k)return k}
+ return null;
+}
+/* 題目出現時要唸的西文：聽力題、西文選中文、選翻譯、缺少字母（聽發音拼字）。
+   中文選西文／克漏字／動詞變化／句子重組不先唸答案，改成點選項時唸。 */
+const PROMPT_KINDS=["listen_word","listen_zh","listen_sentence","en2zh","trans","missing"];
+function promptAu(q){if(!q||q.pairs)return null;if(PROMPT_KINDS.indexOf(q.kind)<0)return null;return q.au&&hasA(q.au)?q.au:auFor(q.en,q)}
+let AUTO_T=0,AUTO_TOK=0;
+function cancelAuto(){AUTO_TOK++;if(AUTO_T){clearTimeout(AUTO_T);AUTO_T=0}}
+/* 延遲一點點再唸：若使用者馬上點了選項，選項的發音優先，舊的自動播放不會蓋過去 */
+function autoLater(k,ms){cancelAuto();if(!k||!hasA(k)||E.muted())return;const tok=AUTO_TOK;
+ AUTO_T=setTimeout(()=>{AUTO_T=0;if(tok!==AUTO_TOK||E.muted())return;say(k)},ms==null?220:ms)}
+function tapSay(k){cancelAuto();if(!k||!hasA(k)||E.muted())return null;return say(k)}
+let BUSY_UNTIL=0;/* 單字雨：估計目前這段音檔播到什麼時候，空檔才唸新落下的單字 */
+
 function toast(m){const f=FX();if(f.toast)f.toast(m)}
 
 /* ===== 存檔（d.p2）===== */
@@ -54,7 +88,7 @@ function session(g){stop();const s={g,id:g.id,alive:true,T:new Set(),I:new Set()
   if(g.id==="survival"){(s.pending??=[]).push(o);return 0}return gain(o)};
  CUR=s;return s}
 function gain(o){const x0=E.xpNow();try{window.RPG&&RPG.gain(o)}catch(e){console.warn("[salon-p2] RPG.gain",e)}return Math.max(0,E.xpNow()-x0)}
-function stop(){const s=CUR;if(!s)return;CUR=null;s.alive=false;s.T.forEach(clearTimeout);s.I.forEach(clearInterval);if(s.R)cancelAnimationFrame(s.R);
+function stop(){cancelAuto();const s=CUR;if(!s)return;CUR=null;s.alive=false;s.T.forEach(clearTimeout);s.I.forEach(clearInterval);if(s.R)cancelAnimationFrame(s.R);
  s.L.forEach(([t,e,f,o])=>{try{t.removeEventListener(e,f,o)}catch(x){}});s.ends.forEach(f=>{try{f()}catch(e){}});stopAudio();
  document.querySelectorAll(".p2-ghost").forEach(x=>x.remove());document.body.classList.remove("sl-playing","p2-on")}
 
@@ -96,14 +130,14 @@ function intro(g){const pf=prefs();const b=best(g.id);const bt=g.bestText?g.best
   data(prefs().week).then(D=>{if(!document.body.contains(btn))return;if(D.V.length<6){btn.disabled=false;btn.textContent="開始遊戲 💥";toast("這個單元素材不足，換成「全部單元」試試");return}start(g,D)})
   .catch(e=>{btn.disabled=false;btn.textContent="開始遊戲 💥";toast("資料載入失敗："+(e&&e.message||e))})}}
 function start(g,D){const s=session(g);const el=shell(g,"");const c=ctx(s,g,D,el);try{g.start(c)}catch(e){console.error("[salon-p2]",g.id,e);el.innerHTML=`<div class="sl-load">遊戲載入失敗：${esc(e.message)}</div>`}}
-function ctx(s,g,D,el){const f=FX();return{s,g,D,el,esc,shuf,nk,hasA,say,autoSay,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words,prefs,setPref,
+function ctx(s,g,D,el){const f=FX();return{s,g,D,el,esc,shuf,nk,hasA,say,autoSay,sayIfIdle,auFor,promptAu,autoLater,tapSay,cancelAuto,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words,prefs,setPref,
  boxer(k,ms){const b=el.querySelector(".sl-boxer .gm-bd");if(b&&f.boxerDo)f.boxerDo(k,ms,b)},
  bub(t,bad){const b=el.querySelector(".sl-boxer .sl-bub");if(!b)return;b.textContent=t;b.classList.toggle("bad",!!bad);b.classList.add("on");s.clear(b._t);b._t=s.after(1600,()=>b.classList.remove("on"))},
  boxerHTML,burst(e,n,set){if(f.burst&&e)f.burst(e,n,set)},floatXP(e,t){if(f.floatXP&&e)f.floatXP(e,t)},
  audioBar(k,l){return f.audioBar?f.audioBar(k,l):""},initBoxer(){if(f.boxerInit)f.boxerInit(el)},
  finish(o){finish(s,g,D,o)}}}
 /* 結算：主要紀錄存 best、每局只發一次小獎勵 */
-function finish(s,g,D,o){if(!s.alive||s.finished)return;s.finished=true;s.noraf();s.T.forEach(clearTimeout);s.T.clear();s.I.forEach(clearInterval);s.I.clear();stopAudio();
+function finish(s,g,D,o){if(!s.alive||s.finished)return;cancelAuto();s.finished=true;s.noraf();s.T.forEach(clearTimeout);s.T.clear();s.I.forEach(clearInterval);s.I.clear();stopAudio();
  const r=saveBest(g.id,o.rec||{},o.spec||{score:"max"},o.bestSub);let bonus=0;
  if(!s.settled){s.settled=true;(s.pending||[]).forEach(gain);if(s.okN>=3){const isNew=E.claim("p2end|"+E.today()+"|"+g.id);bonus=gain({t:"story",uid:(D.wks.length===1?D.wks[0]:G.units().slice(-1)[0].id),isNew})}}
  const xp=Math.max(0,E.xpNow()-s.xp0);const fail=!!o.fail;
@@ -127,19 +161,21 @@ function qHead(q){
  return title+'<div class="p2-qw">'+esc(text)+'</div>'+((listening||["en2zh","trans"].includes(q.kind))?FX().audioBar(q.au):"");
 }
 /* onAns(ok,val)；回傳 {reveal()} */
-function renderQ(box,q,onAns){let done=false;
+function renderQ(box,q,onAns){let done=false;box._tapped=null;
  if(q.kind==="order"){const seq=[];box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-ans2 p2-oa"></div><div class="p2-chips">${q.chips.map((c,i)=>`<button type="button" class="sl-chip" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="p2-orow"><button type="button" class="sl-btn" data-act="undo">↶ 退一個</button><button type="button" class="sl-btn go" data-act="ok" disabled>確認 ✓</button></div></div>`;
   const A=box.querySelector(".p2-oa"),okb=box.querySelector('[data-act="ok"]');
   const draw=()=>{A.innerHTML=seq.map((i,k)=>`<button type="button" class="sl-chip in" data-k="${k}">${esc(q.chips[i])}</button>`).join("")||'<span class="sl-ph">點下面的單字，依序組成句子</span>';
    box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.disabled=seq.indexOf(+b.dataset.i)>=0);okb.disabled=seq.length<q.chips.length;
    A.querySelectorAll(".sl-chip").forEach(b=>b.onclick=()=>{if(done)return;seq.splice(+b.dataset.k,1);draw()})};
-  box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.onclick=()=>{if(done||seq.indexOf(+b.dataset.i)>=0)return;seq.push(+b.dataset.i);draw()});
+  box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.onclick=()=>{if(done||seq.indexOf(+b.dataset.i)>=0)return;unlock();tapSay(auFor(q.chips[+b.dataset.i],q));seq.push(+b.dataset.i);draw()});
   box.querySelector('[data-act="undo"]').onclick=()=>{if(done)return;seq.pop();draw()};
-  okb.onclick=()=>{if(done)return;done=true;const v=seq.map(i=>q.chips[i]).join(" ");const ok=E.norm(v)===E.norm(q.ans);A.classList.add(ok?"ok":"bad");box.querySelectorAll("button").forEach(b=>b.disabled=true);onAns(ok,v)};draw();
-  bindSay(box);return{reveal(){A.innerHTML=`<span class="p2-revans">${esc(q.ans)}</span>`}}}
+  okb.onclick=()=>{if(done)return;done=true;unlock();if(q.au)tapSay(q.au);const v=seq.map(i=>q.chips[i]).join(" ");const ok=E.norm(v)===E.norm(q.ans);A.classList.add(ok?"ok":"bad");box.querySelectorAll("button").forEach(b=>b.disabled=true);onAns(ok,v)};draw();
+  bindSay(box);autoLater(promptAu(q));return{reveal(){A.innerHTML=`<span class="p2-revans">${esc(q.ans)}</span>`}}}
  box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-opts p2-opts${q.long||q.opts.some(o=>String(o).length>16)?" long":""}">${q.opts.map((o,i)=>`<button type="button" class="sl-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div></div>`;
- box.querySelectorAll(".sl-opt").forEach(b=>b.onclick=()=>{if(done)return;done=true;const v=q.opts[+b.dataset.i];const ok=v===q.ans;b.classList.add(ok?"right":"wrong");box.querySelectorAll(".sl-opt").forEach(x=>x.disabled=true);onAns(ok,v)});
- bindSay(box);if(q.kind.startsWith("listen")&&q.au)autoSay(q.au);
+ box.querySelectorAll(".sl-opt").forEach(b=>b.onclick=()=>{if(done)return;done=true;unlock();const v=q.opts[+b.dataset.i];const ok=v===q.ans;b.classList.add(ok?"right":"wrong");box.querySelectorAll(".sl-opt").forEach(x=>x.disabled=true);
+  const ka=auFor(v,q);if(ka){tapSay(ka);box._tapped=ka}
+  onAns(ok,v)});
+ bindSay(box);autoLater(promptAu(q));
  return{reveal(){box.querySelectorAll(".sl-opt").forEach(b=>{if(q.opts[+b.dataset.i]===q.ans){b.classList.add("right");b.disabled=true}})}}}
 function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();say(b.dataset.say,+(b.dataset.r||1));b.classList.remove("ping");void b.offsetWidth;b.classList.add("ping")}))}
 
@@ -153,5 +189,5 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&CUR&&CUR.o
 pruneClaims();
 
 window.SalonP2={reg,route,handles,stop,tabsHTML,bindTabs,prefTab,prefs,setPref,best,saveBest,data,games:()=>GAMES,renderQ,bindSay,cur:()=>CUR,
- util:{esc,shuf,nk,hasA,say,autoSay,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words}};
+ util:{esc,shuf,nk,hasA,say,autoSay,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words,auFor,promptAu,autoLater,tapSay,cancelAuto,sayIfIdle}};
 })();
