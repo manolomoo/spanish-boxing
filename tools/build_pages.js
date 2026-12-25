@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* node tools/build_pages.js
-   依 version.txt 產生 index.html 與 week00–07.html（頁面殼）。升版：改 version.txt 後重跑，PAGEVER／version.txt／所有 ?v= 就會一致。 */
+   依 version.txt 產生 index.html、week00–07.html 與 exam00.html（頁面殼），並同步 salon.html 的 ?v=。升版：改 version.txt 後重跑，PAGEVER／version.txt／所有 ?v= 就會一致。 */
 const fs=require("fs"),path=require("path"),ROOT=path.resolve(__dirname,"..");
 const V=fs.readFileSync(path.join(ROOT,"version.txt"),"utf8").trim();
 const SITE="西班牙文-拳王之路";
@@ -30,7 +30,8 @@ a.card:active{transform:scale(.98)}.t{display:flex;justify-content:space-between
 @media (min-width:1024px){.w{max-width:1000px}h1{font-size:32px}}
 @media (min-width:1280px){.w{max-width:1200px}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #salonc{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#14213d,#1b2a4a 75%,#b4232c);border:1px solid #c78a00;border-left:6px solid #d7263d;color:#fff;box-shadow:0 5px 18px #14213d24}#salonc b{color:#ffcf52;font-size:19px}#salonc small{display:block;line-height:1.6;margin-top:6px;font-size:14px}#salonc i{font:32px sans-serif}@media(prefers-color-scheme:dark){#salonc{background:linear-gradient(120deg,#0d172e,#1b2a4a 75%,#891a29);color:#fff;border-color:#f5b301}}
-</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a id="salonc" class="card" href="salon.html"><i>🥊</i><span><b>西語拳王訓練營｜遊戲闖關</b><small>把 8 個單元變成闖關地圖・BOSS 戰・9 款拳館遊戲・連動拳王 XP</small></span></a><div id="rpgc"></div><div id="list"></div></div>
+#examc{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#fff8e6,#fff 60%,#fde8ea);border:1px solid #c78a00;border-left:6px solid #d7263d;color:#1b1d24}#examc b{color:#b4232c;font-size:19px}#examc small{display:block;line-height:1.6;margin-top:6px;font-size:14px;color:#4a4f5e}#examc i{font:32px sans-serif}@media(prefers-color-scheme:dark){#examc{background:linear-gradient(120deg,#2a2414,#1d1f27 60%,#3a1a20);color:#eceef4;border-color:#f5b301}#examc b{color:#ffcf52}#examc small{color:#c3c7d4}}
+</style></head><body><div class="w"><h1 style="margin-top:12px">🥊 ${SITE}</h1><p class="sub">依學習順序的單元（新的在上）｜單字 → 課文 → 其他｜自然語音（西文 Alvaro／英文 Jenny）＋回音法：先聽、心裡回音、再大聲跟讀</p><a id="salonc" class="card" href="salon.html"><i>🥊</i><span><b>西語拳王訓練營｜遊戲闖關</b><small>把 8 個單元變成闖關地圖・BOSS 戰・9 款拳館遊戲・連動拳王 XP</small></span></a><a id="examc" class="card" href="exam00.html"><i>📝</i><span><b>總複習考 0｜EXAMEN DE ESPAÑOL - 0</b><small>先教規則文法（指示詞・性數一致・SER／ESTAR／TENER・外貌單字），再做 24 題互動考題，選完答案立刻講解</small></span></a><div id="rpgc"></div><div id="list"></div></div>
 <script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="rpg.js?v=${V}"></script><script>RW.home(document.getElementById("list"));RPG.home(document.getElementById("rpgc"))</script></body></html>
 `;
 const week=u=>{const wk="week0"+u.n;return `${HEAD}<title>單元 ${u.n}｜${u.name}・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"></head><body${u.extra?` class="u${u.n}"`:""}><div class="w">
@@ -97,4 +98,21 @@ ${u.hang?`<div class="box"><b class="c">吊人遊戲 Ahorcado：猜單字</b><di
 `};
 fs.writeFileSync(path.join(ROOT,"index.html"),index);
 U.forEach(u=>fs.writeFileSync(path.join(ROOT,"week0"+u.n+".html"),week(u)));
-console.log("version "+V+"：index.html + "+U.length+" 個單元頁");
+const exam=`${HEAD}<title>總複習考 0｜EXAMEN DE ESPAÑOL - 0・${SITE}</title>${ICON}<link rel="stylesheet" href="style.css?v=${V}"><link rel="stylesheet" href="exam00.css?v=${V}"></head><body class="ex-body"><div class="w">
+<header class="ex-top"><a class="nav" href="index.html">← 西班牙文首頁</a>
+<h1>📝 總複習考 0<small>EXAMEN DE ESPAÑOL - 0｜先學規則文法，再做 24 題考題，選完答案立刻講解</small></h1></header>
+<div class="ex-jump">
+<nav class="ex-tabs" aria-label="快速跳頁"><a href="#gram" class="on">📖 規則文法教學</a><a href="#quiz">✍️ 互動考題 24 題</a></nav>
+<div class="ex-score"><span class="sc" id="score"></span><button type="button" class="ex-mini on" id="fAll">全部</button><button type="button" class="ex-mini" id="fWrong">只看錯題</button><button type="button" class="ex-mini" id="reset">🔄 重新作答</button></div>
+</div>
+<section class="ex-sec ex-grammar" id="grammar"></section>
+<section class="ex-sec ex-qs" id="quizbox"></section>
+<div class="ex-ft">發音：西班牙文 Alvaro（es-ES），皆為預錄自然語音，沒有合成語音。</div>
+</div>
+<script>window.PAGEVER="${V}"</script><script src="rw.js?v=${V}"></script><script src="exam00-audio.js?v=${V}"></script><script src="speech.js?v=${V}"></script><script src="exam00-data.js?v=${V}"></script><script src="exam00.js?v=${V}"></script>
+</body></html>
+`;
+fs.writeFileSync(path.join(ROOT,"exam00.html"),exam);
+/* salon.html 不是這裡產生的，但升版時一起把 ?v=／PAGEVER 換成目前版本 */
+{const sp=path.join(ROOT,"salon.html");let t=fs.readFileSync(sp,"utf8");t=t.replace(/\?v=\d+/g,"?v="+V).replace(/PAGEVER="\d+"/,"PAGEVER=\""+V+"\"");fs.writeFileSync(sp,t)}
+console.log("version "+V+"：index.html + "+U.length+" 個單元頁 + exam00.html");
