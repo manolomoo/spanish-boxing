@@ -73,7 +73,7 @@ const looks=[{hair:'#edbd58',tall:1.12},{big:true,glasses:true},{coat:'#cc4032',
 const clues=W7.lab.aq.kinds.flatMap(k=>k.ex).slice(0,8),sets=['14','0237','256','0','247','01356','0156','2347'];
 function resetGame(){secret=Math.floor(Math.random()*8);alive=people.map((_,i)=>i);asked=[];reply='點選線索，再猜一張人物牌';won=false;clips=[]}
 function game(){
- show(null,{},'<div class="board">'+people.map((a,i)=>btn('guess',i,alive.includes(i)?Uki.icon(['niña','niño','oso','niña','perro','niño','niña','gato'][i],looks[i])+a:'✿',won&&secret==i,alive.includes(i)?'':'back')).join('')+'</div>');
+ show(null,{},'<div class="board">'+people.map((a,i)=>btn('guess',i,alive.includes(i)?Uki.aqIcon(i)+a:'✿',won&&secret==i,alive.includes(i)?'':'back')).join('')+'</div>');
  if(won){
  stamp();
  stage.insertAdjacentHTML('beforeend',Array.from({length:24},(_,i)=>'<i class="burst" style="--angle:'+i*15+'deg"></i>').join(''))
