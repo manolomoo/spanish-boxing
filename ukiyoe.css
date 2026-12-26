@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{--base:#efe3c8;--paper:#f6eedc;--ink:#1b1d24;--navy:#1d3557;--red:#c83e37;--gold:#dfa43a;--sky:#74b0bb;--haze:#ffe7bd;--sea:#34788a;--sun:#d84934;--line:#96764d66;--bar:72px;--gap:clamp(12px,2.1vh,23px);--serif:Georgia,"Noto Serif CJK TC","Songti TC",serif}
 [data-theme=indigo]{--base:#dde7f2;--paper:#eef3f8;--ink:#102542;--navy:#1d4e89;--gold:#d49b35;--sky:#4f8fc0;--haze:#eef3f8;--sea:#305e91;--sun:#477eb1;--line:#37649455}
-[data-theme=sakura]{--base:#1d1a2f;--paper:#f8efe2;--navy:#342744;--red:#e04f44;--gold:#f4b942;--sky:#1d1a2f;--haze:#a17593;--sea:#2a2442;--sun:#f29cb8}
+[data-theme=sakura]{--base:#111424;--paper:#191e33;--ink:#f0e6d2;--navy:#e8b85a;--red:#e25b4f;--gold:#ebb95c;--sky:#141a2e;--haze:#3a3358;--sea:#1a2038;--sun:#e8b85a;--line:#3a4668}
 body{margin:0;background:var(--base);color:var(--ink);height:100dvh;display:grid;grid-template-rows:var(--bar) minmax(0,1fr);font:16px system-ui,sans-serif}
 body:after{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='172'%3E%3Cfilter id='t'%3E%3CfeTurbulence baseFrequency='.58' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' opacity='.45' d='M0 0h172v172H0z'/%3E%3C/svg%3E");opacity:.43;mix-blend-mode:multiply;pointer-events:none}
 header,nav,.brand,.split,.audio,.tabs,.reply,.phrase,h3,.heading{display:flex;align-items:center}
@@ -215,3 +215,34 @@ section>svg.actors{transform:scale(1.12);transform-origin:50% 83%}
 @media(orientation:portrait){.tiles img.kuni-ico{height:5vh}}
 @media(max-width:440px),(max-height:420px){.tiles img.kuni-ico{height:30px}.kuni-speech{font-size:10px;padding:2px 6px}}
 @media(orientation:landscape) and (max-height:420px){.tiles img.kuni-ico{height:27px}}
+
+/* === 江戶夜櫻暗色版 (v37, default)：所有面板、按鈕、題箋都改成深墨藍，不再有亮奶油色 === */
+[data-theme=sakura]{color-scheme:dark}
+[data-theme=sakura] body:after{mix-blend-mode:soft-light;opacity:.28}
+[data-theme=sakura] header{border-bottom-color:#4a5578}
+[data-theme=sakura] button{background:#232a44;color:#f0e6d2;border-color:#3a4668}
+[data-theme=sakura] button:hover{border-color:#ebb95c}
+[data-theme=sakura] button.on{background:#e8b85a;color:#171b2c;border-color:#e8b85a}
+[data-theme=sakura] nav button,#theme{}
+[data-theme=sakura] nav button{background:none;border-color:transparent}
+[data-theme=sakura] nav .on{background:#b8433a;color:#fbeede;border-color:#b8433a}
+[data-theme=sakura] main{box-shadow:0 5px 18px #0008;border-color:#3a4668}
+[data-theme=sakura] aside{border-color:#3a4668}
+[data-theme=sakura] section:after{border-color:#8a7448;box-shadow:0 0 0 1px #0b0d18}
+[data-theme=sakura] .plaque{background:#1d2338;color:#f0e6d2;border-color:#8a7448;box-shadow:3px 3px #0009}
+[data-theme=sakura] .caption{background:#232a44;color:#f0e6d2;border-color:#8a7448}
+[data-theme=sakura] .tabs button{background:none;color:#d8cdb8}
+[data-theme=sakura] .tabs .on{color:#f0b36a;box-shadow:0 3px #e25b4f}
+[data-theme=sakura] .phrase,[data-theme=sakura] .reply{background:#20274180}
+[data-theme=sakura] .split button{background:none}
+[data-theme=sakura] .split button.on{background:#e8b85a;color:#171b2c}
+[data-theme=sakura] .tiles .on,[data-theme=sakura] .swatches .on,[data-theme=sakura] .line.on{background:#e25b4f2e;color:#f3a08f;border-color:#e25b4f;box-shadow:inset 0 0 0 1px #e25b4f}
+[data-theme=sakura] .board button{background:#232a44;border-color:#8a7448;color:#f0e6d2}
+[data-theme=sakura] .board button.on{background:#3a3358;color:#f0e6d2}
+[data-theme=sakura] .stamp{background:#1d2338e6;color:#f0705f;border-color:#e25b4f}
+[data-theme=sakura] .kuni-speech{background:#232a44;color:#f0b36a;border-color:#8a7448}
+[data-theme=sakura] .audio button:first-child{background:#b8433a;color:#fbeede}
+[data-theme=sakura] .kuni-bg{filter:brightness(.5) saturate(1.05) hue-rotate(-10deg) contrast(1.05)}
+[data-theme=sakura] .kuni-actor,[data-theme=sakura] .kuni-prop,[data-theme=sakura] .kuni-guide{filter:var(--filt,none) brightness(.9) drop-shadow(0 6px 9px #0009)}
+[data-theme=sakura] small{color:#d8cdb8}
+[data-theme=sakura] h2{color:#f0e6d2}

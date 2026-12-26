@@ -126,8 +126,8 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.id=='theme'){
  const root=document.documentElement;
- root.dataset.theme=({washi:'indigo',indigo:'sakura',sakura:'washi'})[root.dataset.theme];
- b.title={washi:'和紙原色',indigo:'藍染靛青',sakura:'櫻花夜間'}[root.dataset.theme];return
+ root.dataset.theme=({sakura:'washi',washi:'indigo',indigo:'sakura'})[root.dataset.theme]||'sakura';
+ themeLabel();try{localStorage.setItem('ukiyoe_theme',root.dataset.theme)}catch{}return
  }
  const {k,v}=b.dataset,i=+v;
  if(k=='play')return play(clips,i);
@@ -166,5 +166,11 @@ document.addEventListener('click',ev=>{
  }
  render();if(auto)play(clips)
 });
+function themeLabel(){
+ const t=document.documentElement.dataset.theme,b=$('#theme');
+ b.textContent={sakura:'🌙 暗色',washi:'☀️ 和紙',indigo:'◉ 藍染'}[t]||'🌙 暗色';
+ b.title={sakura:'江戶夜櫻暗色',washi:'和紙原色',indigo:'藍染靛青'}[t]||'江戶夜櫻暗色';
+}
+themeLabel();
 resetGame();render()
 })();
