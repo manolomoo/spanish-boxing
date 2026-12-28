@@ -147,7 +147,7 @@ P2.reg({id:"survival",tab:"arcade",ico:"♾️",cls:"c-surv",name:"無限車輪�
  rules:["答錯一題扣一顆心，三顆心用完遊戲結束","連續答對 5 題，拳手會為你歡呼","題型會隨題數升級：詞彙 → 聽力／拼字／文法 → 句子重組／克漏字／翻譯"],
  bestText:b=>b&&b.score!=null?b.score+" 分・最長連對 "+(b.streak||0):"",
  start(c){const{s,D,el,esc}=c;let hp=3,score=0,streak=0,maxS=0,n=0,ok=0;const recent=[];
-  const TIERS=[["en2zh","zh2en"],["listen_word","listen_zh","missing","grammar","en2zh","zh2en"],["order","cloze","trans","grammar","missing","listen_word"]];
+  const TIERS=[["en2zh","zh2en"],["listen_word","listen_zh","missing","grammar","en2zh","zh2en"],["order","cloze","trans","listen_sentence","grammar","missing","listen_word"]];
   const tier=()=>n<6?0:n<14?1:2;
   el.innerHTML=`<div class="p2-hud"><span class="sl-hearts" id="vH">${hearts(3)}</span><span class="p2-chip gold" id="vS">0</span><span class="p2-chip" id="vL"></span><span class="p2-combo" id="vC"></span>${c.boxerHTML("p2")}</div>
    <div class="sl-card p2-qcard" id="vQ"></div><div class="p2-fb" id="vF" aria-live="polite"></div>`;c.initBoxer();
@@ -160,7 +160,7 @@ P2.reg({id:"survival",tab:"arcade",ico:"♾️",cls:"c-surv",name:"無限車輪�
      if(streak%5===0){c.boxer("big",1500);c.bub("連對 "+streak+"！出拳真準");c.burst($("vQ"),18,["🏆","🥊","💥","🔥"]);}else c.boxer("cheer",600);hud();
      $("vF").className="p2-fb ok on";$("vF").innerHTML=`<b>💥 正確！</b> ${esc(q.en)}${q.zh?`<small>${esc(q.zh)}</small>`:""}`;const w0=streak%5===0?1300:800,tp=$("vQ")._tapped;s.after(tp?Math.max(w0,Math.min(2600,700+tp.split(/\s+/).length*380)):w0,next)}
     else{hp--;streak=0;c.boxer("hit",900);c.wrongQ(q);s.award(q.it,false,q.sk,Date.now()-t0);if(R)R.reveal();hud();
-     $("vF").className="p2-fb bad on";$("vF").innerHTML=`<b>正解：</b>${esc(q.kind==="en2zh"||q.kind==="listen_zh"||q.kind==="trans"?q.ans:q.kind==="missing"?q.en:q.ans)}${q.kind!=="order"&&q.en&&q.en!==q.ans?`<small>${esc(q.en)}</small>`:""}${q.zh&&q.zh!==q.ans?`<small>${esc(q.zh)}</small>`:""}${q.kind==="order"&&window.SalonExplain?SalonExplain.html(q.en,q.zh):""}${c.audioBar(q.au)}<button type="button" class="sl-btn go" id="vNx">${hp<=0?"看結算 →":"下一題 →"}</button>`;
+     $("vF").className="p2-fb bad on";$("vF").innerHTML=`<b>正解：</b>${esc(q.kind==="en2zh"||q.kind==="listen_zh"||q.kind==="trans"?q.ans:q.kind==="missing"?q.en:q.ans)}${q.kind!=="order"&&q.en&&q.en!==q.ans?`<small>${esc(q.en)}</small>`:""}${q.zh&&q.zh!==q.ans?`<small>${esc(q.zh)}</small>`:""}${["order","trans","listen_sentence"].includes(q.kind)&&window.SalonExplain?SalonExplain.html(q.en,q.zh):""}${c.audioBar(q.au)}<button type="button" class="sl-btn go" id="vNx">${hp<=0?"看結算 →":"下一題 →"}</button>`;
      P2.bindSay($("vF"));if(q.au&&c.hasA(q.au)&&$("vQ")._tapped&&$("vQ")._tapped!==q.au){const tp=$("vQ")._tapped;s.after(Math.min(2600,600+tp.split(/\s+/).length*380),()=>{if($("vNx"))c.autoSay(q.au)})}else if(q.au&&c.hasA(q.au)&&!c.promptAu(q)&&!$("vQ")._tapped)c.autoSay(q.au);
      $("vNx").onclick=()=>{if(hp<=0)end();else next()};try{$("vNx").focus({preventScroll:true})}catch(e){}}})}
   function end(){c.finish({title:"♾️ 車輪戰結束",sub:"撐過 "+n+" 題，最長連對 "+maxS+" 題",fail:false,score,rec:{score,streak:maxS,n},spec:{score:"max",streak:"max",n:"max"},kpi:[["作答",n],["答對",ok],["最長連對",maxS]]})}

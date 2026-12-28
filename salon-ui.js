@@ -97,7 +97,14 @@ function start(o){
  unlock();run={qIndex:0,tries:0,combo:0,miss:0,xp:0,...o};save();play();
 }
 function save(){if(!run.review)E.saveResume(run)}
-function resumeRun(){const r=E.getResume();if(r)start(r);else route()}
+function upgradeQ(q){
+ if(!q||q.kind!=="order"||!G.isReorderEligible||G.isReorderEligible(q.it||q.en))return q;
+ try{
+  const D=G.pool(q.uid||"all"),it=q.it||{uid:q.uid||"all",w:q.en,zh:q.zh,au:q.au};
+  return G.question(D,"trans",it)||G.question(D,"listen_sentence",it)||q;
+ }catch(e){return q}
+}
+function resumeRun(){const r=E.getResume();if(r){if(Array.isArray(r.questions))r.questions=r.questions.map(upgradeQ);start(r)}else route()}
 function revenge(){if(location.hash==="#revenge")route();else location.hash="revenge"}
 function play(){
  P.util.cancelAuto();stopAudio();document.body.classList.add("sl-playing");scrollTo(0,0);
@@ -184,7 +191,8 @@ function hint(q,step){
 }
 function detail(q){
  if(q.pairs)return q.pairs.map(x=>"<p>"+esc(x.w)+" ・ "+esc(x.zh)+"</p>"+audioBar(x.au)).join("");
- const note=q.kind==="missing"?"缺少的字母是「"+esc(q.ans)+"」。":q.chips&&window.SalonExplain?SalonExplain.html(q.en,q.zh):q.chips?"句子從「"+esc(q.en.split(" ")[0])+"」開始，照順序排下去。":"";
+ const isSen=["order","trans","listen_sentence"].includes(q.kind);
+ const note=q.kind==="missing"?"缺少的字母是「"+esc(q.ans)+"」。":isSen&&window.SalonExplain?SalonExplain.html(q.en,q.zh):q.chips?"句子從「"+esc(q.en.split(" ")[0])+"」開始，照順序排下去。":"";
  return `<p>${esc(q.en)} ・ ${esc(q.zh)}</p>${note}${q.it.o?"<p>"+esc(q.text)+" → "+esc(q.ans)+"</p>":""}${audioBar(q.au)}`}
 function answer(ok){
  const r=run,q=r.questions[r.qIndex],clean=!r.tries;
@@ -245,7 +253,7 @@ function route(){
  if(P.handles(h))return P.route(h,main);
  if(h==="revenge"){
   const items=E.wrongList().slice(0,8);
-  if(items.length)return start({review:true,stageTitle:"錯題復仇",questions:items.map(x=>x.q),keys:items.map(x=>x.key)});
+  if(items.length)return start({review:true,stageTitle:"錯題復仇",questions:items.map(x=>upgradeQ(x.q)),keys:items.map(x=>x.key)});
   toast("目前沒有待複習的錯題");return go("map");
  }
  P.setPref("tab","map");

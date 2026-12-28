@@ -7,6 +7,32 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const names={en2zh:"西文選中文",zh2en:"中文選西文",listen_word:"聽音選西文",listen_zh:"聽音選中文",listen_sentence:"聽句子選中文",missing:"缺少字母",grammar:"動詞變化",cloze:"克漏字",order:"句子重組",trans:"選出正確翻譯",pairs:"西中配對"};
 const types={en2zh:"es_to_zh",zh2en:"zh_to_es",listen_word:"listen_es",missing:"missing_letters",order:"word_order",pairs:"match_pairs"};
 const key=x=>x.uid+"|"+x.w+"|"+x.zh;
+/* v39：句子重組只出當單元基礎短句（3–6 字、單一句、不含超前過去式故事動詞）；
+   長句／過去式故事句僅出現在聽力（listen_sentence）與認意思選擇題（trans）。 */
+const PAST_WORDS=new Set(["era","eran","eras","éramos","tenía","tenían","tenías","teníamos","había","habían","habías","habíamos","estaba","estaban","estabas","estábamos","iba","iban","ibas","íbamos","fue","fueron","fui","fuiste","fuimos","dijo","dijeron","dije","dijiste","vio","vieron","vi","viste","vimos","oyó","oyeron","oí","puso","pusieron","puse","hizo","hicieron","hice","tuvo","tuvieron","tuve","estuvo","estuvieron","estuve","vino","vinieron","vine","dio","dieron","di","diste","pudo","pudieron","pude","quiso","quisieron","quise","supo","supieron","supe","decía","decían","quería","querían","podía","podían","sentía","sentían","sabía","sabían","vivía","vivían","hacía","hacían","venía","venían","comía","comían"]);
+const NON_PAST_IA=new Set(["día","días","tía","tías","fría","frías","mía","mías","guía","vía","todavía","policía","sandía","alegría","energía","panadería","librería","cafetería","farmacia"]);
+function hasPastTense(es){
+ const words=String(es||"").toLowerCase().match(/[a-záéíóúñü]+/g)||[];
+ for(const w of words){
+  if(PAST_WORDS.has(w))return true;
+  if(/[a-zñáéíóúü]ó$/.test(w)&&w.length>=3)return true;
+  if(/(?:aron|ieron|yeron)$/.test(w))return true;
+  if(/(?:aba|abas|aban|ábamos)$/.test(w)&&w!=="sábado")return true;
+  if(/(?:ía|ías|ían|íamos)$/.test(w)&&!NON_PAST_IA.has(w))return true;
+ }
+ return false;
+}
+function isReorderEligible(s){
+ const es=typeof s==="string"?s:(s&&(s.w||s.es))||"";
+ const t=String(es).trim();
+ if(!t)return false;
+ if(/[—«»]/.test(t))return false;
+ if(/[.!?]\s+\S/.test(t))return false;
+ const toks=t.split(/\s+/);
+ if(toks.length<3||toks.length>6)return false;
+ if(hasPastTense(t))return false;
+ return true;
+}
 function pool(sel){
  const wks=units().filter(x=>sel==="all"||x.id===sel).map(x=>x.id);
  const get=a=>a.filter(x=>wks.includes("u"+x.u)).map(x=>({...x,uid:"u"+x.u,w:x.es||x.show,zs:x.zh,au:UNIT_C[x.say]?x.say:null,category:x.k,k:x.es||x.show}));
@@ -27,6 +53,7 @@ function question(D,kind,it){
  const sen=["trans","order","listen_sentence"].includes(kind);
  const list=sen?D.S:kind==="cloze"?D.Q:kind==="grammar"?D.G:D.V;
  if(!it)return null;
+ if(kind==="order"&&!isReorderEligible(it))return null;
  const {w:en,zh,au,uid}=it;
  const q={kind,type:types[kind]||kind,sk:kind.startsWith("listen")?"listen":sen?"sentence":it.o?"grammar":"vocab",uid,item:key(it),it,en,zh,au,text:en};
  if(kind==="order")return {...q,ans:en,chips:shuffle(en.trim().split(/\s+/))};
@@ -47,7 +74,7 @@ function question(D,kind,it){
 }
 function makeQ(D,kinds,recent=[]){
  for(const k of shuffle(kinds)){
-  let list=({order:D.S.filter(x=>x.w.trim().includes(" ")),trans:D.S,listen_sentence:D.S,grammar:D.G,cloze:D.Q})[k]||D.V;
+  let list=({order:D.S.filter(isReorderEligible),trans:D.S,listen_sentence:D.S,grammar:D.G,cloze:D.Q})[k]||D.V;
   if(k.startsWith("listen"))list=list.filter(x=>x.au);
   const a=shuffle(list),it=a.find(x=>!recent.includes(key(x)))||a[0];
   const q=question(D,k,it);if(q)return q;
@@ -74,5 +101,5 @@ function generate(p,node){
  }
  return qs;
 }
-window.SalonGen={units,pool,plan,generate,question,makeQ,key,names,distinct};
+window.SalonGen={units,pool,plan,generate,question,makeQ,key,names,distinct,isReorderEligible,hasPastTense};
 })();
