@@ -294,3 +294,30 @@ body.p2-on .sl-app{max-width:720px}
 .p2-pills{margin:10px 0;justify-content:center}
 .p2-pills .p2-pill.on{background:var(--sl-redg);border-color:#b4232c;color:#fff}
 .p2-items .p2-thing{cursor:pointer;touch-action:manipulation}
+
+/* v38：句子重組 提示／跳過＋句型拆解 */
+.p2-orow{flex-wrap:wrap}.p2-orow .sl-btn{flex:1 1 30%;min-width:0;padding:0 10px}
+.sl-hintb{border-color:var(--sl-gold2)!important;background:linear-gradient(180deg,#fff8e1,var(--sl-card))!important}
+@media(prefers-color-scheme:dark){.sl-hintb{background:linear-gradient(180deg,#3a3116,var(--sl-card))!important}}
+.sl-hintbar{margin-top:8px;padding:8px 12px;border-radius:12px;border:1px dashed var(--sl-gold2);background:#fff8e1;color:var(--sl-ink);font-size:14px;line-height:1.55}
+@media(prefers-color-scheme:dark){.sl-hintbar{background:#2c2714}}
+.sl-passrow{margin-top:8px;display:flex}.sl-passrow[hidden],.sl-hintbar[hidden]{display:none}
+.sl-passb{flex:1;border:1px solid #8aa0c8!important;background:linear-gradient(180deg,#eef3fb,var(--sl-card))!important}
+@media(prefers-color-scheme:dark){.sl-passb{background:linear-gradient(180deg,#1d2d4d,var(--sl-card))!important}}
+.sl-chip.hint-new{outline:3px solid var(--sl-gold2);outline-offset:1px;animation:slHintPop .45s ease-out}
+@keyframes slHintPop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.p2-oa.shake{animation:slShake .38s ease-in-out}
+@keyframes slShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.p2-fb.info{border-color:#8aa0c8;background:linear-gradient(180deg,#eef3fb,var(--sl-card))}
+@media(prefers-color-scheme:dark){.p2-fb.info{background:linear-gradient(180deg,#1a2a48,var(--sl-card))}}
+.sl-exp{margin:6px 0 2px;padding:8px 10px;border-radius:12px;background:#0000000a;font-size:14px;line-height:1.6}
+@media(prefers-color-scheme:dark){.sl-exp{background:#ffffff0d}}
+.sl-exp-h{font-weight:800;margin-bottom:2px}
+.sl-exp-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sl-exp-l li{padding-left:14px;position:relative;overflow-wrap:anywhere}
+.sl-exp-l li::before{content:"•";position:absolute;left:2px;color:var(--sl-gold)}
+.sl-exp-l b{color:var(--sl-ink)}
+.sl-exp-t{margin-top:6px;padding-top:6px;border-top:1px dashed var(--sl-ln)}
+@media(max-width:400px){.p2-orow .sl-btn{font-size:15px;padding:0 6px}}
+.p2-oa .sl-chip.in:disabled{opacity:1}
+.p2-oa.ok .sl-chip.in:disabled{border-color:var(--sl-ok)}

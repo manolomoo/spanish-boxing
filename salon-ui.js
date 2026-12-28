@@ -7,7 +7,7 @@ const hasA=k=>!!(k&&window.UNIT_C&&window.UNIT_C[k]);
 const unlock=()=>{try{window.TTS&&TTS.unlock()}catch(e){}};
 const stopAudio=()=>{try{TTS.cancel()}catch(e){}};
 const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-let main,run;
+let main,run,orderR=null;
 
 /* ===== 提示、特效與拳手 ===== */
 function toast(m){let t=$("slToast");if(!t){t=document.createElement("div");t.id="slToast";t.className="sl-toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
@@ -110,9 +110,14 @@ function play(){
  main.querySelector(".sl-x").onclick=()=>go(r.review?"map":"a/"+r.n);
  boxerInit(main);
  if(q.kind==="pairs")pairs(q);
+ else if(q.kind==="order")orderR=P.renderQ($("task"),q,answer,{assist:true,onHint:orderHint,onPass:orderPass});
  else P.renderQ($("task"),q,answer);
+ if(q.kind==="order"&&orderR&&orderR.api){
+  orderR.api.showPass(r.tries>=2);
+  if(r.hintMsg)orderR.api.setHintText(r.hintMsg);
+ }
  if(r.tries){
-  const clue=r.tries>=3?"正解・"+q.ans:hint(q,r.tries);
+  const clue=q.kind==="order"?orderClue(q,r.tries):r.tries>=3?"正解・"+q.ans:hint(q,r.tries);
   $("feedback").innerHTML=`<div class="p2-fb bad on">💡 ${esc(clue)}${r.tries>=3?detail(q):q.kind==="missing"?audioBar(q.au):""}</div>`;
   P.bindSay($("feedback"));
   $("feedback").scrollIntoView({block:"nearest"});
@@ -132,6 +137,42 @@ function pairs(q){
   if(!--left)answer(true);
  });
 }
+/* ===== v38：句子重組的提示／跳過 ===== */
+function orderClue(q,tries){
+ const T=String(q.ans).trim().split(/\s+/);
+ if(tries<=1)return "還沒對喔～可以再試一次，或點「💡 提示」幫你排下一個字！（已試 1 次）句首是「"+T[0]+"」。";
+ return "還沒對喔～已試 "+tries+" 次。可以繼續用「💡 提示」一字一字排，或按「⏭️ 先跳過 / Pass」看答案和解釋。";
+}
+function orderHint(info,api){
+ const r=run,q=r&&r.questions[r.qIndex];if(!q||!info)return;
+ try{E.hintUsedInc()}catch(e){}
+ let msg;
+ if(info.complete&&!info.word)msg="💡 已經全部排好了，按「確認 ✓」送出看看！";
+ else{
+  msg="💡 提示：已幫你放好第 "+info.pos+" 個字「"+esc(info.word)+"」"+(info.trimmed?"（排錯的字已退回）":"");
+  const c=window.SalonExplain&&SalonExplain.chunkAt(q.en,info.pos-1);
+  if(c&&c.chunk&&c.chunk[1])msg+="<br>這一段「"+esc(c.chunk[0])+"」＝"+esc(c.chunk[1]);
+  if(info.complete)msg+="<br>句子排好了，按「確認 ✓」送出。";
+ }
+ api.setHintText(msg);
+ const bar=document.querySelector("#task .sl-hintbar");if(bar&&bar.scrollIntoView)bar.scrollIntoView({block:"nearest"});
+}
+function orderPass(api){
+ const r=run;if(!r)return;const q=r.questions[r.qIndex];if(!q||q.kind!=="order")return;
+ const clean=!r.tries;
+ if(clean){E.record(q,false);E.awardAnswer(q,false);r.combo=0;r.miss++}
+ if(!r.review&&r.tries<3)E.wrongAdd(q);
+ if(r.review)E.wrongResolve(r.keys[r.qIndex],false);
+ if(api&&api.fill)api.fill();
+ r.tries=0;r.hintMsg=null;r.qIndex++;
+ const last=r.qIndex===r.questions.length||r.boss&&r.miss>=3;
+ if(last)settle(r);else save();
+ $("task").inert=true;
+ $("feedback").innerHTML=`<div class="p2-fb info on"><b>⏭️ 已跳過這題，先看懂再繼續！</b>${detail(q)}<button class="sl-btn go" id="next">${last?"查看成績":"下一題 →"}</button></div>`;
+ P.bindSay($("feedback"));$("next").onclick=()=>last?result(r):play();
+ if(q.au&&hasA(q.au))P.util.autoSay(q.au);
+ $("feedback").scrollIntoView({block:"nearest"});
+}
 function hint(q,step){
  if(q.pairs)return step===1?"先找出「"+q.en+"」的中文。":"第一對是 "+q.en+" ＝ "+q.zh;
  if(q.chips)return "句首是「"+q.ans.split(/\s+/).slice(0,step).join(" ")+"」";
@@ -143,7 +184,7 @@ function hint(q,step){
 }
 function detail(q){
  if(q.pairs)return q.pairs.map(x=>"<p>"+esc(x.w)+" ・ "+esc(x.zh)+"</p>"+audioBar(x.au)).join("");
- const note=q.kind==="missing"?"缺少的字母是「"+esc(q.ans)+"」。":q.chips?"依照課文語序，從「"+esc(q.en.split(" ")[0])+"」開始。":"";
+ const note=q.kind==="missing"?"缺少的字母是「"+esc(q.ans)+"」。":q.chips&&window.SalonExplain?SalonExplain.html(q.en,q.zh):q.chips?"句子從「"+esc(q.en.split(" ")[0])+"」開始，照順序排下去。":"";
  return `<p>${esc(q.en)} ・ ${esc(q.zh)}</p>${note}${q.it.o?"<p>"+esc(q.text)+" → "+esc(q.ans)+"</p>":""}${audioBar(q.au)}`}
 function answer(ok){
  const r=run,q=r.questions[r.qIndex],clean=!r.tries;
@@ -155,6 +196,13 @@ function answer(ok){
  if(!ok){
   if(++r.tries===3&&!r.review)E.wrongAdd(q);
   save();
+  if(q.kind==="order"&&orderR&&orderR.api){
+   orderR.api.unlock();
+   orderR.api.showPass(r.tries>=2);
+   $("feedback").innerHTML=`<div class="p2-fb bad on">💡 ${esc(orderClue(q,r.tries))}</div>`;
+   $("feedback").scrollIntoView({block:"nearest"});boxerDo("hit");
+   return;
+  }
   const tk=$("task")&&$("task")._tapped;if($("task"))$("task")._tapped=null;
   if(tk){setTimeout(()=>{if(run===r&&r.questions[r.qIndex]===q&&$("task")&&document.body.classList.contains("sl-playing"))play()},Math.min(2600,700+tk.split(/\s+/).length*380))}
   else play();
@@ -162,7 +210,7 @@ function answer(ok){
  }
  if(r.review)E.wrongResolve(r.keys[r.qIndex],clean);
  if(clean)r.combo++;
- r.tries=0;r.qIndex++;
+ r.tries=0;r.hintMsg=null;r.qIndex++;
  const last=r.qIndex===r.questions.length||r.boss&&r.miss>=3;
  if(last)settle(r);else save();
  $("task").inert=true;

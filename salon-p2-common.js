@@ -161,16 +161,35 @@ function qHead(q){
  return title+'<div class="p2-qw">'+esc(text)+'</div>'+((listening||["en2zh","trans"].includes(q.kind))?FX().audioBar(q.au):"");
 }
 /* onAns(ok,val)；回傳 {reveal()} */
-function renderQ(box,q,onAns){let done=false;box._tapped=null;
- if(q.kind==="order"){const seq=[];box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-ans2 p2-oa"></div><div class="p2-chips">${q.chips.map((c,i)=>`<button type="button" class="sl-chip" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="p2-orow"><button type="button" class="sl-btn" data-act="undo">↶ 退一個</button><button type="button" class="sl-btn go" data-act="ok" disabled>確認 ✓</button></div></div>`;
-  const A=box.querySelector(".p2-oa"),okb=box.querySelector('[data-act="ok"]');
-  const draw=()=>{A.innerHTML=seq.map((i,k)=>`<button type="button" class="sl-chip in" data-k="${k}">${esc(q.chips[i])}</button>`).join("")||'<span class="sl-ph">點下面的單字，依序組成句子</span>';
-   box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.disabled=seq.indexOf(+b.dataset.i)>=0);okb.disabled=seq.length<q.chips.length;
-   A.querySelectorAll(".sl-chip").forEach(b=>b.onclick=()=>{if(done)return;seq.splice(+b.dataset.k,1);draw()})};
-  box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.onclick=()=>{if(done||seq.indexOf(+b.dataset.i)>=0)return;unlock();tapSay(auFor(q.chips[+b.dataset.i],q));seq.push(+b.dataset.i);draw()});
-  box.querySelector('[data-act="undo"]').onclick=()=>{if(done)return;seq.pop();draw()};
-  okb.onclick=()=>{if(done)return;done=true;unlock();if(q.au)tapSay(q.au);const v=seq.map(i=>q.chips[i]).join(" ");const ok=E.norm(v)===E.norm(q.ans);A.classList.add(ok?"ok":"bad");box.querySelectorAll("button").forEach(b=>b.disabled=true);onAns(ok,v)};draw();
-  bindSay(box);autoLater(promptAu(q));return{reveal(){A.innerHTML=`<span class="p2-revans">${esc(q.ans)}</span>`}}}
+function renderQ(box,q,onAns,opt){let done=false;box._tapped=null;
+ if(q.kind==="order"){const seq=[];const assist=!!(opt&&opt.assist);let hintIdx=-1;
+  box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-ans2 p2-oa"></div><div class="p2-chips">${q.chips.map((c,i)=>`<button type="button" class="sl-chip" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="p2-orow"><button type="button" class="sl-btn" data-act="undo">↶ 退一個</button>${assist?'<button type="button" class="sl-btn sl-hintb" data-act="hint">💡 提示</button>':""}<button type="button" class="sl-btn go" data-act="ok" disabled>確認 ✓</button></div>${assist?'<div class="sl-hintbar" hidden></div><div class="sl-passrow" hidden><button type="button" class="sl-btn sl-passb" data-act="pass">⏭️ 先跳過 / Pass（看答案）</button></div>':""}</div>`;
+  const A=box.querySelector(".p2-oa"),okb=box.querySelector('[data-act="ok"]'),hintb=box.querySelector('[data-act="hint"]'),undob=box.querySelector('[data-act="undo"]'),bar=box.querySelector(".sl-hintbar"),passRow=box.querySelector(".sl-passrow"),passb=box.querySelector('[data-act="pass"]');
+  const target=()=>String(q.ans).trim().split(/\s+/);
+  const draw=()=>{A.innerHTML=seq.map((i,k)=>`<button type="button" class="sl-chip in${k===hintIdx?" hint-new":""}" data-k="${k}">${esc(q.chips[i])}</button>`).join("")||'<span class="sl-ph">點下面的單字，依序組成句子</span>';
+   box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.disabled=done||seq.indexOf(+b.dataset.i)>=0);okb.disabled=done||seq.length<q.chips.length;undob.disabled=done||!seq.length;if(hintb)hintb.disabled=done;if(passb)passb.disabled=done;
+   A.querySelectorAll(".sl-chip").forEach(b=>b.onclick=()=>{if(done)return;seq.splice(+b.dataset.k,1);hintIdx=-1;draw()})};
+  box.querySelectorAll(".p2-chips .sl-chip").forEach(b=>b.onclick=()=>{if(done||seq.indexOf(+b.dataset.i)>=0)return;unlock();tapSay(auFor(q.chips[+b.dataset.i],q));hintIdx=-1;seq.push(+b.dataset.i);draw()});
+  undob.onclick=()=>{if(done)return;seq.pop();hintIdx=-1;draw()};
+  okb.onclick=()=>{if(done||seq.length<q.chips.length)return;done=true;unlock();if(q.au)tapSay(q.au);const v=seq.map(i=>q.chips[i]).join(" ");const ok=E.norm(v)===E.norm(q.ans);A.classList.add(ok?"ok":"bad");box.querySelectorAll("button").forEach(b=>b.disabled=true);onAns(ok,v)};
+  const api={};
+  /* 提示：先把排錯的部分退回（保留從句首開始正確的那一段），再幫你放好下一個正確的字 */
+  api.hint=()=>{if(done)return null;const T=target();let k=0;while(k<seq.length&&q.chips[seq[k]]===T[k])k++;const trimmed=seq.length-k;seq.length=k;
+   if(k>=T.length){hintIdx=-1;draw();return {complete:true,trimmed}};/* 已排好但還沒按確認：不自動送出 */
+   const need=T[k];const idx=q.chips.findIndex((c,i)=>c===need&&seq.indexOf(i)<0);
+   if(idx<0){draw();return null}
+   seq.push(idx);hintIdx=k;draw();unlock();tapSay(auFor(need,q));
+   return {word:need,pos:k+1,total:T.length,trimmed,complete:seq.length>=T.length}};
+  api.showPass=on=>{if(passRow)passRow.hidden=!on};
+  api.setHintText=h=>{if(!bar)return;if(!h){bar.hidden=true;bar.innerHTML="";return}bar.hidden=false;bar.innerHTML=h};
+  api.fill=()=>{const T=target(),used=[];seq.length=0;T.forEach(w=>{const i=q.chips.findIndex((c,j)=>c===w&&used.indexOf(j)<0);if(i>=0){used.push(i);seq.push(i)}});done=true;hintIdx=-1;draw();A.classList.remove("bad");A.classList.add("ok");box.querySelectorAll("button").forEach(b=>b.disabled=true);if(passRow)passRow.hidden=true;if(bar)bar.hidden=true};
+  api.words=()=>seq.map(i=>q.chips[i]);
+  /* 答錯後解鎖，保留使用者排的順序讓他修改再試 */
+  api.unlock=()=>{done=false;A.classList.remove("bad");A.classList.remove("shake");void A.offsetWidth;A.classList.add("shake");draw()};
+  if(hintb)hintb.onclick=()=>{if(done)return;unlock();opt.onHint&&opt.onHint(api.hint(),api)};
+  if(passb)passb.onclick=()=>{unlock();opt.onPass&&opt.onPass(api)};
+  draw();
+  bindSay(box);autoLater(promptAu(q));return{api,reveal(){A.innerHTML=`<span class="p2-revans">${esc(q.ans)}</span>`}}}
  box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-opts p2-opts${q.long||q.opts.some(o=>String(o).length>16)?" long":""}">${q.opts.map((o,i)=>`<button type="button" class="sl-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div></div>`;
  box.querySelectorAll(".sl-opt").forEach(b=>b.onclick=()=>{if(done)return;done=true;unlock();const v=q.opts[+b.dataset.i];const ok=v===q.ans;b.classList.add(ok?"right":"wrong");box.querySelectorAll(".sl-opt").forEach(x=>x.disabled=true);
   const ka=auFor(v,q);if(ka){tapSay(ka);box._tapped=ka}
