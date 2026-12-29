@@ -23,17 +23,50 @@ function clearStage(ak,sid,r){return upd(d=>{const p=ensureP(d,ak);const o=p.cle
  p.cleared[sid]={stars:Math.max(r.stars,o?o.stars:0),perfect:!!(r.perfect||(o&&o.perfect)),bestAcc:Math.max(r.acc,o?o.bestAcc||0:0),clearedAt:o?o.clearedAt:Date.now()};return{first,prev:o||null}})}
 function setChest(ak,id,kind){upd(d=>{const p=ensureP(d,ak);(kind==="hidden"?p.hidden:p.chests)[id]=true})}
 /* 節點狀態：關卡依序解鎖；寶箱在前一關通過後可開；神秘珍寶在任一關全對或過半時出現 */
-function states(plan,d){const p=prog(plan.ak,d);const st=[];let prevClear=true,firstOpen=null;const stageNodes=plan.nodes.filter(n=>n.type==="stage"||n.type==="boss");
+/* 新賽程另存，舊關卡及寶箱仍保留原始 ID。 */
+function migrate(plan){
+ const d=ld(),ak=plan.ak;
+ if(!d.bouts||typeof d.bouts!=="object"||Array.isArray(d.bouts))d.bouts={};
+ if(d.bouts[ak]?.cleared)return;
+ const old=prog(ak,d).cleared,cleared={};
+ const ids=Object.keys(old).filter(i=>/^\d+$/.test(i)&&old[i]).sort((a,b)=>a-b);
+ const count=plan.stages-1;
+ const won=old.boss?count:Math.min(count,Math.ceil(ids.length*count/plan.legacyCount));
+ function copy(c){
+  return {stars:Math.min(3,Math.max(1,Math.round(c?.stars??c)||1)),perfect:!!c?.perfect,bestAcc:c?.bestAcc||0};
+ }
+ // 合併多關時顯示其中最高星等，舊關卡逐筆紀錄不變。
+ for(let i=0;i<won;i++){
+  const group=ids.slice(Math.floor(i*ids.length/won),Math.ceil((i+1)*ids.length/won)).map(id=>copy(old[id]));
+  cleared[i+1]=group.sort((a,b)=>b.stars-a.stars)[0]||copy();
+ }
+ if(old.boss)cleared.boss=copy(old.boss);
+ d.bouts[ak]={cleared,total:plan.stages};
+ sv(d);
+}
+function boutProgress(plan,d){
+ d=d||ld();
+ return {...prog(plan.ak,d),cleared:d.bouts?.[plan.ak]?.cleared||{}};
+}
+function finishBout(ak,id,stars,acc,points){
+ upd(d=>{
+  const book=d.bouts[ak].cleared,prev=book[id];
+  if(stars)book[id]={stars:Math.max(prev?.stars||0,stars),perfect:prev?.perfect||acc===1,bestAcc:Math.max(prev?.bestAcc||0,acc),clearedAt:prev?.clearedAt||Date.now()};
+  d.boutScore=(d.boutScore||0)+points;
+  d.boutResume=null;
+ });
+}
+function states(plan,d){const p=plan.legacyCount?boutProgress(plan,d):prog(plan.ak,d);const st=[];let prevClear=true,firstOpen=null;const stageNodes=plan.nodes.filter(n=>n.type==="stage"||n.type==="boss");
  const clearedN=stageNodes.filter(n=>p.cleared[n.id]).length,anyPerfect=stageNodes.some(n=>p.cleared[n.id]&&p.cleared[n.id].perfect);
  plan.nodes.forEach(n=>{if(n.type==="chest"){st.push({n,s:p.chests[n.id]?"opened":prevClear?"ready":"locked"});return}
   if(n.type==="hidden"){const reg=stageNodes.filter(x=>x.type==="stage").length;st.push({n,s:p.hidden[n.id]?"opened":(anyPerfect||clearedN>=Math.ceil(reg/2))?"ready":"locked"});return}
-  const c=p.cleared[n.id];let s;if(c)s="done";else if(prevClear){s=firstOpen?"open":"current";if(!firstOpen)firstOpen=n.id}else s="locked";
+  const c=p.cleared[n.id];let s;if(c)s="done";else if(prevClear||(plan.legacyCount&&n.type==="boss"&&clearedN>=3)){s=firstOpen?"open":"current";if(!firstOpen)firstOpen=n.id}else s="locked";
   st.push({n,s,c});prevClear=!!c});return st}
-function pct(plan,d){const p=prog(plan.ak,d);const ns=plan.nodes.filter(n=>n.type==="stage"||n.type==="boss");if(!ns.length)return 0;return Math.round(ns.filter(n=>p.cleared[n.id]).length/ns.length*100)}
-function crowned(plan,d){const p=prog(plan.ak,d);return plan.nodes.some(n=>n.type==="boss"&&p.cleared[n.id])}
+function pct(plan,d){const p=plan.legacyCount?boutProgress(plan,d):prog(plan.ak,d);const ns=plan.nodes.filter(n=>n.type==="stage"||n.type==="boss");if(!ns.length)return 0;return Math.round(ns.filter(n=>p.cleared[n.id]).length/ns.length*100)}
+function crowned(plan,d){const p=plan.legacyCount?boutProgress(plan,d):prog(plan.ak,d);return plan.nodes.some(n=>n.type==="boss"&&p.cleared[n.id])}
 /* 沒載入的週也能估：用存下來的 total */
 function pctByAk(ak,d){d=d||ld();const p=d.progress[ak];if(!p||!p.total)return null;return Math.round(Object.keys(p.cleared||{}).length/p.total*100)}
-function crownCount(d){d=d||ld();let n=0;Object.keys(d.progress).forEach(ak=>{const c=(d.progress[ak]||{}).cleared||{};if(c.boss||c.mboss)n++});return n}
+function crownCount(d){d=d||ld();let n=0;Object.keys({...d.progress,...d.bouts}).forEach(ak=>{const c=(d.progress[ak]||{}).cleared||{};if(d.bouts?.[ak]?.cleared?.boss||c.boss||c.mboss)n++});return n}
 
 /* ===== 續玩 ===== */
 const getResume=()=>{const r=ld().resume;return r&&r.articleKey&&Array.isArray(r.questions)&&r.questions.length&&typeof r.qIndex==="number"?r:null};
@@ -83,6 +116,6 @@ const norm=s=>s.trim().replace(/\s+/g," ");
 const muted=()=>!!ld().settings.mute;
 function setMute(m){upd(d=>{d.settings.mute=!!m})}
 
-window.SalonEngine={KEY,SKILLS,ld,sv,claim,claimed,prog,noteTotal,clearStage,setChest,states,pct,crowned,pctByAk,crownCount,getResume,saveResume,clearResume,
+window.SalonEngine={KEY,SKILLS,migrate,finishBout,upd,ld,sv,claim,claimed,prog,noteTotal,clearStage,setChest,states,pct,crowned,pctByAk,crownCount,getResume,saveResume,clearResume,
  record,hintUsedInc,awardAnswer,awardOnce,xpNow,wrongAdd,wrongResolve,wrongList,norm,muted,setMute,LSOK:()=>LSOK,today};
 })();

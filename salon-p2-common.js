@@ -67,7 +67,14 @@ function pruneClaims(){try{const d=E.ld(),t="p2|"+E.today()+"|",t2="p2end|"+E.to
  Object.keys(d.claimed).forEach(k=>{if((k.indexOf("p2|")===0&&k.indexOf(t)!==0)||(k.indexOf("p2end|")===0&&k.indexOf(t2)!==0)){delete d.claimed[k];n++}});if(n)E.sv(d)}catch(e){}}
 
 
-const data=async sel=>G.pool(sel);
+// 長句只作聽力與認意思。短語（如 El niño）仍可練習冠詞。
+function shortCloze(x){return x.w.trim().split(/\s+/).length<=6&&!G.hasPastTense(x.w)}
+function trainingPool(sel){
+ const D=G.pool(sel);
+ D.Q=D.Q.filter(shortCloze);
+ return D;
+}
+const data=async sel=>trainingPool(sel);
 const {key,makeQ,names:TYN}=G;
 function wrongV(v){E.wrongAdd(G.question(G.pool(v.uid),"en2zh",v))}
 function wrongQ(q){E.wrongAdd(q)}
@@ -208,5 +215,5 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&CUR&&CUR.o
 pruneClaims();
 
 window.SalonP2={reg,route,handles,stop,tabsHTML,bindTabs,prefTab,prefs,setPref,best,saveBest,data,games:()=>GAMES,renderQ,bindSay,cur:()=>CUR,
- util:{esc,shuf,nk,hasA,say,autoSay,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words,auFor,promptAu,autoLater,tapSay,cancelAuto,sayIfIdle}};
+ util:{trainingPool,shortCloze,esc,shuf,nk,hasA,say,autoSay,stopAudio,toast,RM,makeQ,TYN,wrongV,wrongQ,key,words,auFor,promptAu,autoLater,tapSay,cancelAuto,sayIfIdle}};
 })();

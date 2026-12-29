@@ -16,7 +16,7 @@ function burst(el,n,set){if(!el||RM())return;const r=el.getBoundingClientRect();
  document.body.appendChild(box);setTimeout(()=>box.remove(),1300)}
 function floatXP(el,txt){if(!el)return;const r=el.getBoundingClientRect();const f=document.createElement("div");f.className="sl-fxp";f.textContent=txt;f.style.left=(r.left+r.width/2)+"px";f.style.top=(r.top+12)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1500)}
 const XS=[50,76,50,24],GAP=126,TOP=64;
-function renderMap(p){const d=E.ld(),st=E.states(p,d),pc=E.pct(p,d),cr=E.crowned(p,d),r=E.getResume();
+function renderMap(p){const d=E.ld(),st=E.states(p,d),pc=E.pct(p,d),cr=E.crowned(p,d),r=R.resume();
  const pts=st.map((x,i)=>({x:XS[i%4],y:TOP+i*GAP}));const H=TOP*2+(st.length-1)*GAP+30;
  const path=pts.map((q,i)=>{if(!i)return`M${q.x} ${q.y}`;const a=pts[i-1],m=(a.y+q.y)/2;return`C${a.x} ${m} ${q.x} ${m} ${q.x} ${q.y}`}).join(" ");
  let ci=st.findIndex(x=>x.s==="current");const lastDone=st.map(x=>x.s==="done"||x.s==="opened").lastIndexOf(true);if(ci<0)ci=lastDone>=0?lastDone:0;
@@ -25,12 +25,12 @@ function renderMap(p){const d=E.ld(),st=E.states(p,d),pc=E.pct(p,d),cr=E.crowned
   if(n.type==="chest"){ico=x.s==="opened"?"💥":x.s==="ready"?"🎁":"🎁"}else if(n.type==="hidden"){ico=x.s==="opened"?"🏅":x.s==="ready"?"🥊":"❔"}
   else{ico=x.s==="locked"?"🔒":n.type==="boss"?"🏆":n.ico;if(x.c)extra=`<span class="sl-stars">${"★".repeat(x.c.stars)}${"☆".repeat(3-x.c.stars)}${x.c.perfect?" 🥊":""}</span>`}
   const resumeHere=r&&r.articleKey===p.ak&&r.stageId===n.id;
-  return`<button type="button" class="${cls}" style="left:${q.x}%;top:${q.y}px" data-i="${i}" aria-label="${esc(n.title)}（${{done:"已通過",current:"目前關卡",open:"可挑戰",locked:"未解鎖",ready:"可開啟",opened:"已開啟"}[x.s]}）">
-   <span class="sl-nc">${ico}</span><span class="sl-nl">${esc(n.title)}</span>${extra}${resumeHere?'<span class="sl-rs">續玩</span>':""}</button>`}).join("");
+  return`<button type="button" class="${cls}" style="left:${q.x}%;top:${q.y}px" data-i="${i}" ${n.preview||n.type==="boss"?`data-bout="${n.id}"`:""} aria-label="${esc(n.title)}（${{done:"已通過",current:"目前關卡",open:"可挑戰",locked:"未解鎖",ready:"可開啟",opened:"已開啟"}[x.s]}）">
+   <span class="sl-nc">${ico}</span><span class="sl-nl">${esc(n.title)}${n.preview?`<small class="sr-preview">${n.preview}</small>`:""}</span>${extra}${resumeHere?'<span class="sl-rs">續玩</span>':""}</button>`}).join("");
  const lq=pts[ci],side=lq.x>=50?-1:1;
  main.innerHTML=`<div class="sl-maphd ${p.theme.cls}"><a class="sl-back2" href="#map">‹ 大廳</a><div class="sl-mx"><span class="sl-ivb">${p.theme.ico} ${esc(p.theme.name)}</span><h2>${esc(p.title)}</h2>
   <div class="sl-mm"><span class="sl-pb"><i style="width:${pc}%"></i></span><span>${pc}%</span>${cr?'<span class="sl-crownb">🏆 已精通</span>':'<span class="sl-crownb off">🏆 擊敗 BOSS 解鎖冠軍腰帶</span>'}</div></div></div>
-  ${r&&r.articleKey===p.ak?`<button type="button" class="sl-resbar" id="slMapRes">▶ 繼續「${r.boss?"擂台 BOSS":esc(r.stageTitle)}」第 ${r.qIndex+1} / ${r.questions.length} 題</button>`:""}
+  ${r&&r.articleKey===p.ak?`<button type="button" class="sl-resbar" id="slMapRes">▶ 繼續「${r.boss?"擂台 BOSS":esc(r.stageTitle)}」第 ${r.ri+1} 回合</button>`:""}
   <div class="sl-map" style="height:${H}px"><svg class="sl-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="base"/><path d="${prog}" class="gold"/></svg>
   ${nodes}<div class="sl-mapboxer" style="left:calc(${lq.x}% + ${side*58}px);top:${lq.y-44}px">${boxerHTML("map")}</div></div>
   <p class="sl-foot">${esc(p.tag||"")}｜題目全部來自本單元的單字、句子與文法</p>`;
@@ -38,7 +38,7 @@ function renderMap(p){const d=E.ld(),st=E.states(p,d),pc=E.pct(p,d),cr=E.crowned
  if($("slMapRes"))$("slMapRes").onclick=()=>resumeRun();
  main.querySelectorAll(".sl-node").forEach(b=>b.onclick=()=>{const x=st[+b.dataset.i];nodeTap(p,x,b)});
  const cur=main.querySelector(".sl-node.st-current")||main.querySelector(".sl-node.st-ready");if(cur&&cur.scrollIntoView&&window.scrollY<10&&ci>1)setTimeout(()=>{if(!cur.isConnected)return;try{cur.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"})}catch(e){}},120)}
-const P=SalonP2;
+const P=SalonP2,R=SalonRounds;
 function boxerHTML(cls){
  return `<div class="sl-boxer ${cls}"><button class="gm-bd sway" aria-label="向拳手打招呼">
  <svg viewBox="0 0 100 130" aria-hidden="true">
@@ -72,12 +72,12 @@ function audioBar(k){
  return hasA(k)?'<div class="sl-au">'+["🔊 正常","🐢 慢速 0.75x","🔁 重播"].map((t,i)=>`<button data-say="${esc(k)}" data-r="${i===1?.75:1}">${t}</button>`).join("")+"</div>":"";
 }
 function hub(){
- const d=E.ld(),plans=G.units().map(u=>G.plan(u.n)),r=E.getResume();
+ const d=E.ld(),plans=G.units().map(u=>R.plan(u.n)),r=R.resume();
  main.innerHTML=P.tabsHTML("map")+`<section class="sl-hero">${boxerHTML("hero")}<div class="sl-hx"><div class="sl-hk">西語拳王訓練營</div><div class="sl-ht">挑戰八座擂台</div><div class="sl-hs">從暖身到冠軍戰，贏下八條冠軍腰帶。</div><div class="sl-chips"><span>🏆 ${E.crownCount(d)} / 8</span><span>闖關進度 ${Math.round(plans.reduce((a,p)=>a+E.pct(p,d),0)/8)}%</span></div></div></section>
- <div class="sl-quick">${r?`<button class="sl-qb resume"><span class="i">▶</span><span class="x"><b>繼續上次挑戰</b>單元 ${r.n} ・ ${r.boss?"擂台 BOSS":esc(r.stageTitle)} ・ 第 ${r.qIndex+1} 題</span></button>`:""}
+ <div class="sl-quick">${r?`<button class="sl-qb resume"><span class="i">▶</span><span class="x"><b>繼續上次挑戰</b>單元 ${r.n} ・ ${r.boss?"擂台 BOSS":esc(r.stageTitle)} ・ 第 ${r.ri+1} 回合</span></button>`:""}
  <button class="sl-qb rev"><span class="i">⚔️</span><b>錯題復仇 (${E.wrongList().length})</b></button></div>
  <div class="sl-weeks">${plans.map(p=>`<a class="sl-wk" href="#a/${p.n}"><b>單元 ${p.n}</b><small>${E.pct(p,d)}%</small><i style="width:${E.pct(p,d)}%"></i></a>`).join("")}</div>
- <div class="sl-invs">${plans.map(p=>`<a class="sl-inv ${E.crowned(p,d)?"crowned":""}" href="#a/${p.n}"><span class="sl-ivi">${p.title.split(" ")[0]}</span><span class="sl-ivx"><span class="sl-ivb">擂台挑戰書 ・ 單元 ${p.n}</span><b>${p.title.split(" ")[1]}</b><small>${p.stages} 關 ・ ${E.pct(p,d)}% ${E.crowned(p,d)?"🏆":""}</small><span class="sl-pb"><i style="width:${E.pct(p,d)}%"></i></span></span><span class="sl-go">›</span></a>`).join("")}</div>`;
+ <div class="sl-invs">${plans.map(p=>`<a class="sl-inv ${E.crowned(p,d)?"crowned":""}" href="#a/${p.n}"><span class="sl-ivi">${p.title.split(" ")[0]}</span><span class="sl-ivx"><span class="sl-ivb">擂台挑戰書 ・ 單元 ${p.n}</span><b>${p.title.split(" ")[1]}</b><small>${p.stages-1} 場 ＋ 冠軍戰 ・ ${E.pct(p,d)}% ${E.crowned(p,d)?"🏆":""}</small><span class="sl-pb"><i style="width:${E.pct(p,d)}%"></i></span></span><span class="sl-go">›</span></a>`).join("")}</div>`;
  P.bindTabs(main);boxerInit(main);
  main.querySelector(".rev").onclick=revenge;
  if(r)main.querySelector(".resume").onclick=resumeRun;
@@ -88,33 +88,33 @@ function nodeTap(p,{s,n},b){
   E.setChest(p.ak,n.id);const xp=E.awardOnce(p.ak+n.id,p.uid);
   burst(b);toast("🎁 寶箱 +"+xp+" XP");return renderMap(p);
  }
- const r=E.getResume();
+ const r=R.resume();
  if(r&&r.articleKey===p.ak&&r.stageId===n.id)return resumeRun();
- E.noteTotal(p);
- start({articleKey:p.ak,n:p.n,stageId:n.id,stageTitle:n.title,boss:n.type==="boss",questions:G.generate(p,n)});
+ R.start(p.n,n.id);
 }
 function start(o){
- unlock();run={qIndex:0,tries:0,combo:0,miss:0,xp:0,...o};save();play();
+ unlock();run={qIndex:0,tries:0,combo:0,miss:0,xp:0,...o};play();
 }
-function save(){if(!run.review)E.saveResume(run)}
+
 function upgradeQ(q){
- if(!q||q.kind!=="order"||!G.isReorderEligible||G.isReorderEligible(q.it||q.en))return q;
+ if(!q)return null;
+ const unsafe=q.kind==="order"&&!G.isReorderEligible(q.en)||q.kind==="cloze"&&!P.util.shortCloze({w:q.en||""});
+ if(!unsafe)return q;
  try{
-  const D=G.pool(q.uid||"all"),it=q.it||{uid:q.uid||"all",w:q.en,zh:q.zh,au:q.au};
-  return G.question(D,"trans",it)||G.question(D,"listen_sentence",it)||q;
- }catch(e){return q}
+  const D=G.pool(q.uid||"all"),it={uid:q.uid||"all",w:q.en,zh:q.zh.split("｜").pop(),au:q.au};
+  return G.question(D,"trans",it)||G.question(D,"listen_sentence",it)||null;
+ }catch(e){return null}
 }
-function resumeRun(){const r=E.getResume();if(r){if(Array.isArray(r.questions))r.questions=r.questions.map(upgradeQ);start(r)}else route()}
+function resumeRun(){const r=R.resume();if(r)R.start(r.n,r.stageId,r);else route()}
 function revenge(){if(location.hash==="#revenge")route();else location.hash="revenge"}
 function play(){
  P.util.cancelAuto();stopAudio();document.body.classList.add("sl-playing");scrollTo(0,0);
  const r=run,q=r.questions[r.qIndex];
- main.innerHTML=`<div class="sl-play ${r.boss?"boss":""}"><div class="sl-top"><button class="sl-x" aria-label="返回">‹</button><div class="sl-tt"><small>${r.review?"錯題復仇":"單元 "+r.n}</small><b>${r.boss?"擂台 BOSS":esc(r.stageTitle)}</b></div></div>
- ${r.boss?'<div class="sl-bossban">🏆 冠軍魔王 ・ '+"❤️".repeat(Math.max(0,3-r.miss))+'</div>':""}
+ main.innerHTML=`<div class="sl-play"><div class="sl-top"><button class="sl-x" aria-label="返回">‹</button><div class="sl-tt"><small>錯題復仇</small><b>${esc(G.names[q.kind])}</b></div></div>
  <div class="p2-hud"><b>第 ${r.qIndex+1} / ${r.questions.length} 題</b><span class="p2-chip">🔥 ${r.combo} 連擊</span>${boxerHTML("p2")}</div>
  <span class="sl-pb"><i style="width:${100*r.qIndex/r.questions.length}%"></i></span>
  <div class="sl-card" id="task"></div><div id="feedback" aria-live="polite"></div></div>`;
- main.querySelector(".sl-x").onclick=()=>go(r.review?"map":"a/"+r.n);
+ main.querySelector(".sl-x").onclick=()=>go("map");
  boxerInit(main);
  if(q.kind==="pairs")pairs(q);
  else if(q.kind==="order")orderR=P.renderQ($("task"),q,answer,{assist:true,onHint:orderHint,onPass:orderPass});
@@ -168,12 +168,12 @@ function orderPass(api){
  const r=run;if(!r)return;const q=r.questions[r.qIndex];if(!q||q.kind!=="order")return;
  const clean=!r.tries;
  if(clean){E.record(q,false);E.awardAnswer(q,false);r.combo=0;r.miss++}
- if(!r.review&&r.tries<3)E.wrongAdd(q);
- if(r.review)E.wrongResolve(r.keys[r.qIndex],false);
+
+ E.wrongResolve(r.keys[r.qIndex],false);
  if(api&&api.fill)api.fill();
  r.tries=0;r.hintMsg=null;r.qIndex++;
- const last=r.qIndex===r.questions.length||r.boss&&r.miss>=3;
- if(last)settle(r);else save();
+ const last=r.qIndex===r.questions.length;
+ if(last)r.stars=Math.max(1,3-r.miss);
  $("task").inert=true;
  $("feedback").innerHTML=`<div class="p2-fb info on"><b>⏭️ 已跳過這題，先看懂再繼續！</b>${detail(q)}<button class="sl-btn go" id="next">${last?"查看成績":"下一題 →"}</button></div>`;
  P.bindSay($("feedback"));$("next").onclick=()=>last?result(r):play();
@@ -202,8 +202,8 @@ function answer(ok){
   if(!ok){r.combo=0;r.miss++;floatXP($("task"),"+"+xp+" XP")}
  }
  if(!ok){
-  if(++r.tries===3&&!r.review)E.wrongAdd(q);
-  save();
+  r.tries++;
+
   if(q.kind==="order"&&orderR&&orderR.api){
    orderR.api.unlock();
    orderR.api.showPass(r.tries>=2);
@@ -216,52 +216,41 @@ function answer(ok){
   else play();
   return;
  }
- if(r.review)E.wrongResolve(r.keys[r.qIndex],clean);
+ E.wrongResolve(r.keys[r.qIndex],clean);
  if(clean)r.combo++;
  r.tries=0;r.hintMsg=null;r.qIndex++;
- const last=r.qIndex===r.questions.length||r.boss&&r.miss>=3;
- if(last)settle(r);else save();
+ const last=r.qIndex===r.questions.length;
+ if(last)r.stars=Math.max(1,3-r.miss);
  $("task").inert=true;
  $("feedback").innerHTML=`<div class="p2-fb ok on"><b>💥 答對了！ 🔥 ${r.combo} 連擊</b>${detail(q)}<button class="sl-btn go" id="next">${last?"查看成績":"下一題 →"}</button></div>`;
  P.bindSay($("feedback"));$("next").onclick=()=>last?result(r):play();
  if(q.au&&hasA(q.au)&&!P.util.promptAu(q)&&!$("task")._tapped)P.util.autoSay(q.au);
  $("feedback").scrollIntoView({block:"nearest"});boxerDo(r.combo>1?"combo":"cheer");burst($("feedback"));if(xp)floatXP($("feedback"),"+"+xp+" XP");
 }
-function settle(r){
- r.failed=r.boss&&r.miss>=3;r.stars=r.failed?0:Math.max(1,3-r.miss);
- if(r.review)return;
- E.clearResume();
- if(!r.failed){
-  E.clearStage(r.articleKey,r.stageId,{stars:r.stars,perfect:!r.miss,acc:1-r.miss/r.questions.length});
-  r.xp+=E.awardOnce("stage|"+r.articleKey+"|"+r.stageId,r.articleKey);
- }
-}
 function result(r){
  scrollTo(0,0);
- main.innerHTML=`<div class="sl-result ${r.boss&&!r.failed?"crown":""}">${boxerHTML("res")}<b class="sl-ivb">西語拳王訓練營</b><h2>${r.failed?"再挑戰一次吧！":r.review?"復仇練習完成":r.boss?"🏆 單元精通":"挑戰成功"}</h2><div class="sl-rstars"><span class="on">${"★".repeat(r.stars)}</span>${"☆".repeat(3-r.stars)}</div><p>${!r.miss?"🥊 完美通關 ・ ":""}首次答對 ${r.qIndex-r.miss} / ${r.qIndex} ・ +${r.xp} XP</p><div class="sl-rbt"><button class="sl-btn" id="back">回到地圖</button>${r.review||r.boss&&!r.failed?"":'<button class="sl-btn go" id="advance">'+(r.failed?"再挑戰":"挑戰下一關 →")+'</button>'}</div></div>`;
- boxerInit(main);boxerDo(r.failed?"hit":"combo",2000);
- $("back").onclick=()=>go(r.review?"map":"a/"+r.n);
- if($("advance"))$("advance").onclick=()=>{
-  const p=G.plan(r.n),x=E.states(p).find(x=>x.n.id===(r.failed?"boss":r.stageId+1===p.stages?"boss":r.stageId+1));
-  nodeTap(p,x);
- };
+ main.innerHTML=`<div class="sl-result">${boxerHTML("res")}<b class="sl-ivb">西語拳王訓練營</b><h2>復仇練習完成</h2>
+ <div class="sl-rstars"><span class="on">${"★".repeat(r.stars)}</span>${"☆".repeat(3-r.stars)}</div>
+ <p>首次答對 ${r.qIndex-r.miss} / ${r.qIndex} ・ +${r.xp} XP</p><button class="sl-btn" id="back">回到地圖</button></div>`;
+ boxerInit(main);boxerDo("combo",2000);
+ $("back").onclick=()=>go("map");
 }
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 function route(){
- P.stop();P.util.cancelAuto();stopAudio();document.body.classList.remove("sl-playing","p2-on");scrollTo(0,0);
+ R.stop();run=null;P.stop();P.util.cancelAuto();stopAudio();document.body.classList.remove("sl-playing","p2-on");scrollTo(0,0);
  const h=location.hash.slice(1)||P.prefTab();
  if(P.handles(h))return P.route(h,main);
  if(h==="revenge"){
-  const items=E.wrongList().slice(0,8);
-  if(items.length)return start({review:true,stageTitle:"錯題復仇",questions:items.map(x=>upgradeQ(x.q)),keys:items.map(x=>x.key)});
+  const items=E.wrongList().map(x=>({key:x.key,q:upgradeQ(x.q)})).filter(x=>x.q).slice(0,8);
+  if(items.length)return start({questions:items.map(x=>x.q),keys:items.map(x=>x.key)});
   toast("目前沒有待複習的錯題");return go("map");
  }
  P.setPref("tab","map");
- if(/^a\/[0-7]$/.test(h))return renderMap(G.plan(+h.slice(2)));
+ if(/^a\/[0-7]$/.test(h))return renderMap(R.plan(+h.slice(2)));
  hub();
 }
 window.SalonUI={route,fx:{boxerHTML,boxerInit,boxerDo,burst,floatXP,toast,audioBar}};
-main=$("slMain");RPG.page();
+R.init();main=$("slMain");RPG.page();
 $("slRevH").onclick=revenge;
 function mute(){ $("slMute").textContent=E.muted()?"🔕":"🔔";$("slMute").setAttribute("aria-pressed",E.muted()) }
 $("slMute").onclick=()=>{E.setMute(!E.muted());mute();if(E.muted()){P.util.cancelAuto();stopAudio()}toast(E.muted()?"已關閉自動播放，可點喇叭重聽":"已開啟自動播放")};mute();
